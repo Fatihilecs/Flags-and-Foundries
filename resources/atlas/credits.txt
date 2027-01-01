@@ -1,0 +1,6 @@
+Community preview terrain and relief generated from WarFront.io Team's MIT gameplay maps.
+Place names and national boundaries derived from Natural Earth, public domain.
+https://www.naturalearthdata.com/
+Flags from flag-icons v7.3.2, MIT. See flags/LICENSE.
+Barlow font family under SIL OFL 1.1. See foundry/OFL.txt.
+Borders and elevations serve gameplay and are not authoritative.

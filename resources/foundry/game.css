@@ -1,0 +1,943 @@
+
+/* Flags & Foundries 3.2 · game-specific controls */
+html body {
+	font:
+		500 16px Barlow,
+		sans-serif !important;
+}
+html:not(.night) {
+	color-scheme: light;
+}
+#MainMenu,
+#GameHud {
+	inset: 0;
+}
+#menu,
+#GameHudContainer,
+.ff-dialog {
+	font-family: Barlow, sans-serif;
+}
+#menu h1,
+.side-panel h2,
+.ff-dialog h2 {
+	font-family: inherit;
+	color: inherit;
+	text-transform: none;
+}
+#menu h1 {
+	font-weight: 700;
+}
+/* Animated SVGs sit between static artwork. Isolating them keeps the
+   windows, beams and track from repainting on each plume or wingbeat. */
+:root:not(.still) #mill :is(.vapor, .flock, .banner),
+#menu::after {
+	will-change: transform;
+}
+@media (pointer: coarse) {
+	#menu #advanced :is(select, input[type="number"]),
+	#findPlace,
+	.side-panel input[type="number"] {
+		font-size: 16px;
+	}
+}
+#menu .sheet {
+	overflow-x: hidden;
+	overscroll-behavior: contain;
+	touch-action: pan-y;
+	top: 50%;
+	scroll-padding: 55px 0 96px;
+}
+#menu .sheetTitle {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	background: var(--sheet);
+	padding-block: 3px;
+}
+#menu #error {
+	line-height: 1.15;
+}
+#menu input,
+#menu select,
+.side-panel input,
+.side-panel select {
+	user-select: text;
+}
+#menu .launch {
+	flex-wrap: wrap;
+	row-gap: 0;
+	position: sticky;
+	z-index: 1;
+	bottom: 0;
+	background: var(--sheet);
+	padding-block: 5px;
+}
+#menu #advanced {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0 16px;
+}
+#menu :is(#advanced, #scenarioFields) label {
+	min-width: 0;
+	gap: 5px;
+	line-height: 1.1;
+}
+#menu :is(select, input[type="number"]) {
+	min-width: 0;
+	cursor: pointer;
+	border-radius: 0;
+}
+#menu #advanced input[type="number"] {
+	width: 58%;
+	appearance: textfield;
+	-moz-appearance: textfield;
+}
+#menu input[type="number"]::-webkit-inner-spin-button {
+	appearance: none;
+}
+#menu #advanced label:has(#setup-teams) {
+	grid-column: 1/-1;
+}
+/* Keep the last scenario rule above the sticky action bar on laptops. */
+@media (min-width: 941px) and (max-height: 875px) and (orientation: landscape) {
+	#menu .sheet:has(#setup:not([hidden]) #advanced:not([hidden])) .sheetTitle {
+		margin-bottom: 12px;
+	}
+	#setup:has(#advanced:not([hidden])) .scenario {
+		margin-top: 10px;
+	}
+	#menu #advanced {
+		margin-block: 6px 9px;
+	}
+	#menu #advanced label {
+		height: clamp(38px, 10dvh - 37px, 46px);
+	}
+	#menu #advanced summary {
+		padding-block: 8px;
+	}
+}
+@media (min-width: 941px) and (min-height: 601px) and (max-height: 750px) {
+	#setup:has(#advanced:not([hidden])) #choice {
+		height: 42px;
+	}
+	#setup:has(#advanced:not([hidden])) #launch {
+		height: 46px;
+	}
+	#setup:has(#advanced:not([hidden])) #scenarioFields select {
+		padding-block: 4px;
+	}
+}
+#scenarioFields {
+	display: flex;
+	gap: 14px;
+	flex-wrap: wrap;
+	border-bottom: 1px solid var(--faint);
+	padding-block: 6px;
+}
+#scenarioFields label {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex: auto;
+	color: var(--muted);
+	font-size: 14px;
+}
+#scenarioFields select {
+	font:
+		600 15px Barlow,
+		sans-serif;
+	color: var(--type);
+	border: 0;
+	background: var(--sheet);
+	padding: 7px 0;
+	text-align: right;
+}
+#choice label {
+	justify-content: center;
+	flex: 1;
+	min-width: 0;
+}
+#choice select {
+	min-width: 0;
+	max-width: calc(100% - 38px);
+	text-overflow: ellipsis;
+}
+#choice button {
+	flex-shrink: 0;
+}
+#choice img,
+#nationFlag,
+#offerFlag {
+	object-fit: cover;
+	flex-shrink: 0;
+}
+#preset b {
+	font-weight: 600;
+}
+#advanced details {
+	grid-column: 1/-1;
+}
+#advanced details[open] {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0 12px;
+}
+#advanced summary {
+	grid-column: 1/-1;
+}
+#lobbyError:empty {
+	display: none;
+}
+#lobbyError:not(:empty) {
+	flex-basis: 100%;
+	font-weight: 600;
+	line-height: 1.16;
+	padding: 3px 0 8px;
+	font-size: 15px;
+}
+#setup input[aria-invalid="true"] {
+	outline: 2px solid var(--accent);
+	outline-offset: -2px;
+}
+#lobbyError button {
+	text-decoration: underline;
+}
+:is(#advanced, #preferencesList) summary {
+	font-weight: 600;
+	cursor: pointer;
+	padding: 13px 0;
+	border-block-end: 1px solid var(--faint);
+}
+:is(#advanced, #preferencesList) summary:hover,
+:is(#advanced, #preferencesList) details[open] > summary {
+	color: var(--accent);
+}
+#preferencesList details .row {
+	min-height: 42px;
+	height: auto;
+	padding: 7px 2px;
+	font-size: 15px;
+}
+#preferencesList button.row {
+	color: var(--accent);
+}
+#preferencesList .row {
+	cursor: pointer;
+}
+#preferencesList select,
+#preferencesList input[type="text"],
+#foreignCard input,
+#foreignCard select,
+#findPlace {
+	background: var(--faint);
+	color: var(--type);
+	font:
+		600 15px Barlow,
+		sans-serif;
+	cursor: pointer;
+	border: 0;
+	min-width: 0;
+	max-width: 54%;
+	padding: 7px 6px;
+	border-radius: 0;
+}
+:is(#preferencesList, #foreignCard) option {
+	color: var(--type);
+	background: var(--sheet);
+}
+#preferencesList input[type="color"] {
+	width: 55px;
+	height: 33px;
+	cursor: pointer;
+}
+.country-preview {
+	background: #44575b;
+	margin-top: 9px;
+	display: grid;
+	place-items: center;
+	min-height: 60px;
+	font:
+		700 25px Georgia,
+		Georgia,
+		serif;
+	color: var(--country-fill);
+	-webkit-text-stroke: 3px var(--country-outline);
+	paint-order: stroke fill;
+}
+#preferencesList label > input[type="checkbox"],
+#advanced label > input[type="checkbox"] {
+	flex-shrink: 0;
+}
+#preferencesList input:disabled {
+	cursor: default;
+}
+#modal {
+	margin: auto;
+	touch-action: pan-y;
+	overflow-wrap: anywhere;
+}
+#modal a {
+	color: var(--accent);
+}
+#modal a:hover {
+	color: var(--type);
+}
+#modal .row:last-child {
+	margin-bottom: 0;
+}
+#modal,
+#menu .sheet,
+.side-panel {
+	scrollbar-width: thin;
+	scrollbar-color: var(--faint) transparent;
+}
+:is(.side-panel, .ff-dialog, .sheet)::-webkit-scrollbar {
+	width: 5px;
+}
+:is(.side-panel, .ff-dialog, .sheet)::-webkit-scrollbar-thumb {
+	background: var(--faint);
+}
+#cityLabels,
+#civilizations,
+#countryArmies,
+#strategyMap {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+#GameHudContainer {
+	isolation: isolate;
+}
+/* Put map symbols below lettering and targeting guides above it. */
+#strategyMap:not(.targeting) {
+	z-index: -1;
+}
+#GameHudContainer :is(.side-panel, .command-wheel, .status-bar, aside, #dispatch, #offer, #command) {
+	cursor: default;
+}
+#GameHudContainer :is(.side-panel, aside, .status-bar, button, #offer, #command) {
+	touch-action: manipulation;
+}
+#GameHudContainer .side-panel {
+	overscroll-behavior: contain;
+	touch-action: pan-y;
+	overflow-x: hidden;
+}
+#command,
+#offer,
+#spawnHint {
+	position: absolute;
+}
+#GameHudContainer #sliderAttackHidden {
+	touch-action: none;
+}
+#GameHudContainer svg,
+#GameHudContainer button > * {
+	pointer-events: none;
+}
+#GameHudContainer .ring path {
+	pointer-events: visiblePainted;
+}
+.status-bar,
+#command,
+#offer,
+.command-wheel,
+#dispatch {
+	font-variant-numeric: tabular-nums;
+}
+#clock[hidden] + button {
+	margin-left: auto;
+}
+#economyBar:disabled {
+	opacity: 1;
+	filter: none;
+}
+.status-bar .resources > span {
+	min-width: 0;
+}
+#economyBar[aria-expanded="true"] .orders,
+.tools button[aria-expanded="true"],
+#openSettings[aria-expanded="true"],
+#worldNews[aria-expanded="true"] {
+	color: var(--orange);
+}
+.zooms button,
+#mapTools button {
+	padding: 0;
+}
+#spawnHint {
+	bottom: calc(var(--bot) + var(--foot) + 12px);
+	background: var(--ink);
+	left: 50%;
+	transform: translateX(-50%);
+	width: max-content;
+	max-width: 72%;
+	padding: 9px 14px;
+	text-align: center;
+	pointer-events: none;
+	font-weight: 600;
+}
+#dispatch {
+	white-space: pre-line;
+	line-height: 1.25;
+	max-width: min(520px, calc(100% - 140px));
+	pointer-events: none;
+}
+#dispatch.danger {
+	background: #8b2c22;
+}
+#dispatch button {
+	display: flex;
+	pointer-events: auto;
+	margin: 5px auto 0;
+	padding: 7px 10px;
+	background: var(--paper);
+	color: var(--ink);
+	font-weight: 700;
+}
+#dispatch:has(button) {
+	pointer-events: auto;
+}
+#frameMeter {
+	position: fixed;
+	right: var(--r);
+	top: calc(var(--pin) + var(--head) + 8px);
+	white-space: pre;
+	pointer-events: none;
+	background: #15272bea;
+	color: #f3efdf;
+	line-height: 1.35;
+	font:
+		600 12px Barlow,
+		sans-serif;
+	font-variant-numeric: tabular-nums;
+	padding: 6px 9px;
+	text-align: right;
+}
+body:has(.side-panel:not([hidden])) #frameMeter {
+	right: calc(var(--r) + 332px);
+}
+#offer {
+	max-width: calc(50% - var(--x) - var(--tool) - 20px - clamp(210px, 19.5vw, 295px));
+}
+#offerInfo,
+#offerInfo > span {
+	min-width: 0;
+}
+#offerInfo strong,
+#offerInfo > span > span {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+#yes,
+#no {
+	flex-shrink: 0;
+}
+#timer,
+#unread {
+	pointer-events: none;
+}
+#offerInfo {
+	height: 100%;
+}
+#foreignCard select,
+#findPlace {
+	width: 100%;
+	max-width: 100%;
+	min-height: 38px;
+}
+#foreignCard h2 img {
+	width: 32px;
+	height: 22px;
+	object-fit: cover;
+}
+.side-panel h2 strong {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+#foreignCard p {
+	font-size: 15px;
+	overflow-wrap: anywhere;
+}
+#foreignCard .gift {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+}
+.gift input {
+	width: 38%;
+}
+.gift button {
+	flex: 1;
+}
+#treatyTime {
+	color: var(--accent);
+	font-weight: 600;
+}
+#orderNote {
+	white-space: pre-line;
+	color: var(--muted);
+	font-size: 15px;
+}
+#orders #orderNote.warn {
+	color: var(--accent);
+}
+#orderNote:empty {
+	display: none;
+}
+#orderBody button {
+	min-width: 0;
+	display: grid;
+	grid-template-columns: 1fr auto;
+	line-height: 1.2;
+	gap: 5px;
+}
+#orderBody button strong {
+	overflow-wrap: anywhere;
+	font-weight: 600;
+}
+#orderBody button span {
+	text-align: right;
+	max-width: 145px;
+}
+#orderBody button:has(b) span {
+	grid-column: 1/-1;
+	grid-row: 2;
+	text-align: left;
+	max-width: none;
+}
+#orderBody button:has(b) b {
+	grid-column: -2;
+	grid-row: 1;
+}
+#orderBody button:has(svg) {
+	grid-template-columns: 26px 1fr auto;
+}
+#orderBody button:has(svg) svg {
+	grid-row: 1/3;
+}
+#orderBody button:has(svg) span {
+	grid-column: 2/-1;
+}
+#orderBody .danger span {
+	color: inherit;
+}
+#confirmOrder {
+	position: sticky;
+	bottom: 0;
+}
+.row.hot:not(:disabled):hover {
+	background: #364e50;
+	color: var(--paper);
+}
+.row.danger:hover {
+	background: #b7432d;
+}
+#mapLayerPanel .map-options {
+	display: flex;
+	gap: 4px;
+	margin-bottom: 6px;
+}
+.map-options button {
+	flex: auto;
+	font:
+		600 14px Barlow,
+		sans-serif;
+	min-height: 37px;
+	padding: 5px 7px;
+	border: 1px solid var(--faint);
+}
+.map-options button[aria-pressed="true"] {
+	background: var(--tab);
+	color: var(--against);
+}
+.map-options button:hover {
+	color: var(--accent);
+}
+.country-opacity {
+	display: block;
+	font-weight: 600;
+	font-size: 15px;
+	padding: 9px 0;
+	border-bottom: 1px solid var(--faint);
+}
+.country-opacity output {
+	float: right;
+	color: var(--accent);
+}
+.country-opacity input {
+	display: block;
+	width: 100%;
+	padding: 0;
+	height: 24px;
+	cursor: pointer;
+	accent-color: var(--red);
+}
+#findPlace {
+	margin-top: 8px;
+	cursor: text;
+}
+#findPlace::placeholder {
+	color: var(--muted);
+}
+#placeResults button {
+	display: flex;
+	width: 100%;
+	justify-content: start;
+	min-height: 36px;
+	border-bottom: 1px solid var(--faint);
+}
+#placeResults button:hover {
+	color: var(--accent);
+}
+.atlas-credits {
+	display: block;
+	font-size: 12px;
+	color: var(--muted);
+	margin-top: 12px;
+}
+.atlas-credits:hover {
+	color: var(--accent);
+}
+.command-wheel {
+	z-index: 2;
+	container-type: inline-size;
+	pointer-events: none;
+}
+.command-wheel .slot {
+	padding: 0;
+	line-height: 1.05;
+	font-weight: 600;
+}
+.slot.center i {
+	height: 22px;
+}
+.slot.center strong {
+	max-width: 92%;
+	white-space: normal;
+	font-weight: 600;
+}
+.slot.center small:empty {
+	display: none;
+}
+.command-wheel.compact .slot {
+	font-size: clamp(10px, 5.3cqw, 13px);
+}
+.command-wheel.compact .slot small {
+	font:
+		600 clamp(9px, 4.7cqw, 11px) Cond,
+		sans-serif;
+}
+.command-wheel.compact .slot svg,
+.command-wheel.compact .slot i {
+	width: 17px;
+	height: 17px;
+	margin: 0;
+}
+#foreignWheel .center {
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+#GameHudContainer:has(.side-panel:not([hidden])) #dispatch {
+	left: calc(var(--x) + var(--tool) + 8px);
+	transform: none;
+	max-width: min(500px, calc(100% - var(--tool) - var(--x) - var(--r) - 350px));
+}
+@media (max-width: 1050px) {
+	#offer {
+		max-width: min(360px, calc(100% - 100px));
+	}
+}
+@media (max-width: 800px) {
+	#scenarioFields {
+		gap: 3px 10px;
+	}
+	#scenarioFields label,
+	#scenarioFields select {
+		font-size: 13px;
+	}
+	#menu #advanced {
+		column-gap: 10px;
+	}
+	#menu #advanced label {
+		height: auto;
+		min-height: 40px;
+		padding-block: 4px;
+	}
+	.resources > span,
+	#clock {
+		padding-inline: 7px;
+	}
+	.status-bar .brand {
+		padding: 0;
+	}
+	.resources > span {
+		gap: 4px;
+	}
+	.side-panel {
+		font-size: 15px;
+	}
+	.side-panel .row {
+		min-height: 38px;
+	}
+	#menu #advanced input[type="number"] {
+		width: 62%;
+	}
+}
+@media (max-width: 700px) {
+	#GameHudContainer:has(.side-panel:not([hidden])) #dispatch {
+		left: 50%;
+		top: auto;
+		bottom: calc(var(--foot) + var(--bot) + 60px);
+		max-width: 75%;
+		transform: translateX(-50%);
+	}
+	body:has(.side-panel:not([hidden])) #frameMeter {
+		visibility: hidden;
+	}
+	#menu .sheet {
+		background: var(--sheet);
+	}
+}
+@media (max-width: 640px) {
+	.resources > span {
+		padding-inline: 5px;
+	}
+	#clock {
+		padding-inline: 6px;
+	}
+	.resources strong {
+		font-size: 14px;
+	}
+}
+@media (max-width: 580px) {
+	#offer {
+		max-width: calc(100% - var(--x) - var(--r) - 94px);
+	}
+	#offerFlag {
+		width: 26px;
+		height: 18px;
+	}
+	#command {
+		min-width: 0;
+	}
+	#selectorDensityNumber {
+		font-size: 10px;
+	}
+	#GameHudContainer .side-panel {
+		top: calc(var(--pin) + var(--head) + 6px);
+	}
+	#GameHudContainer:has(.side-panel:not([hidden])) .tools {
+		visibility: hidden;
+	}
+	#GameHudContainer:has(.side-panel:not([hidden])) #dispatch {
+		bottom: calc(var(--foot) + var(--bot) + 54px);
+	}
+	.status-bar .resources > span:nth-child(2) {
+		min-width: 0;
+		flex: 1;
+	}
+	.status-bar .resources {
+		min-width: 0;
+	}
+	#spawnHint {
+		font-size: 14px;
+	}
+}
+@media (max-width: 380px) {
+	#offerFlag {
+		display: none;
+	}
+	#clock {
+		padding-inline: 4px;
+	}
+	.status-bar #selectorDensityNumber {
+		top: 5px;
+		right: 4px;
+	}
+	#menu #advanced {
+		grid-template-columns: 1fr;
+	}
+	#advanced details[open] {
+		grid-template-columns: 1fr;
+	}
+	#menu #advanced input[type="number"] {
+		width: 50%;
+	}
+	#menu #advanced input[type="checkbox"],
+	#menu #advanced select {
+		flex-shrink: 0;
+	}
+	#scenarioFields {
+		flex-wrap: wrap;
+	}
+	#scenarioFields label {
+		width: 100%;
+	}
+}
+@media (max-height: 480px) and (orientation: landscape) {
+	#GameHudContainer:has(.side-panel:not([hidden])) #offer {
+		max-width: calc(60% - var(--x) - var(--r));
+	}
+	#GameHudContainer:has(.side-panel:not([hidden])) #dispatch {
+		left: calc(var(--x) + 44px);
+		transform: none;
+		top: calc(var(--pin) + var(--head) + 6px);
+		bottom: auto;
+		max-width: calc(60% - var(--x) - 62px);
+	}
+	#menu .sheetTitle {
+		position: relative;
+	}
+	#menu .launch {
+		padding-block: 3px;
+	}
+	#menu #advanced label {
+		min-height: 35px;
+	}
+	#scenarioFields {
+		padding: 1px 0;
+		gap: 2px 6px;
+	}
+	#scenarioFields select {
+		font-size: 13px;
+		padding: 5px 0;
+	}
+	.side-panel .row {
+		font-size: 14px;
+		min-height: 33px;
+	}
+	#command {
+		gap: 8px;
+	}
+	#command > label,
+	#command > span {
+		gap: 4px;
+	}
+}
+@media (max-aspect-ratio: 1/1) {
+	#menu .sheet {
+		top: max(var(--pin), 6vh);
+		transform: none;
+	}
+	#menu footer {
+		background: var(--sheet);
+		padding-block: 2px;
+	}
+	#menu.editing #mill {
+		translate: 0 15vh;
+	}
+	#menu .sheet:has(#preferences:not([hidden])),
+	#menu .sheet:has(#setup:not([hidden]) #advanced:not([hidden])) {
+		padding-right: 6px;
+	}
+}
+@media (max-width: 540px) and (max-height: 470px) {
+	#menu .sheet {
+		top: 6px;
+	}
+}
+@media (max-height: 480px) and (max-width: 580px) {
+	#GameHudContainer .side-panel {
+		width: 55%;
+		max-height: calc(100% - var(--pin) - var(--head) - var(--bot) - var(--foot) - 15px);
+	}
+	#GameHudContainer:has(.side-panel:not([hidden])) #command {
+		left: var(--x);
+		width: calc(100% - var(--x) - var(--r));
+		transform: none;
+	}
+	#GameHudContainer:has(.side-panel:not([hidden])) #offer {
+		display: none;
+	}
+}
+
+/* Sound controls use the same ink, paper and accent as the map tools. */
+#soundSettings .volume {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(72px, 41%) 39px;
+	gap: 8px;
+	align-items: center;
+}
+#soundSettings .volume span {
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+	color: var(--accent);
+}
+#soundSettings input[type="range"] {
+	appearance: none;
+	width: 100%;
+	min-width: 0;
+	height: 32px;
+	margin: 0;
+	border: none;
+	background: linear-gradient(to right, var(--accent) var(--volume), var(--faint) var(--volume)) center/100% 4px no-repeat;
+	cursor: pointer;
+	touch-action: pan-y;
+}
+#soundSettings input::-webkit-slider-thumb {
+	appearance: none;
+	border: 2px solid var(--sheet);
+	background: var(--accent);
+	width: 17px;
+	height: 17px;
+	border-radius: 50%;
+}
+#soundSettings input::-moz-range-thumb {
+	border: 2px solid var(--sheet);
+	background: var(--accent);
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+}
+#soundSettings #soundtrack {
+	max-width: 75%;
+	text-overflow: ellipsis;
+}
+#nowPlaying {
+	font: italic 17px Georgia, serif;
+	margin: 10px 0;
+	color: var(--type);
+}
+/* Focus and scrollIntoView must scroll the sheet, never the illustrated background. */
+#menu {
+	overflow: clip;
+}
+#menu .sheet:has(#preferences:not([hidden])) {
+	background: var(--sheet);
+	padding-right: 9px;
+	scroll-padding-block: 52px 12px;
+}
+#SettingsPanel {
+	scroll-padding-block: 58px 10px;
+}
+#SettingsPanel > h2 {
+	position: sticky;
+	top: calc(-1 * var(--pad));
+	z-index: 2;
+	background: var(--paper);
+	padding-block: 5px;
+}
+.night #SettingsPanel > h2 {
+	background: var(--sheet);
+}
+#menu .sheet:has(#preferences:not([hidden])) .sheetTitle {
+	position: sticky;
+}
+@media (max-height: 480px) and (orientation: landscape) {
+	#menu .sheet:has(#preferences:not([hidden])) {
+		scroll-padding-block-start: 37px;
+	}
+	#menu #soundSettings .row {
+		min-height: 35px;
+		padding-block: 1px;
+	}
+	#menu #soundSettings summary {
+		padding-block: 8px;
+	}
+	#menu #nowPlaying {
+		margin-block: 4px;
+	}
+}

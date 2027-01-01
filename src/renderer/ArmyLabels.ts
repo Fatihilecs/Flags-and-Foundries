@@ -1,0 +1,87 @@
+import {tr,language} from "../i18n/Locale";
+import type {LabelBox} from "./CityLabels";
+import type {GlobeProjection} from "../game/action/GlobeProjection";
+import type {Strategy} from "../game/strategy/Strategy";
+
+const sites = new WeakMap<Strategy, {key: string; boxes: LabelBox[]}>();
+const empty: LabelBox[] = [];
+
+// Both name renderers and the city layer use the same projected footprints.
+// A static map only needs to update them when sites are placed or removed.
+export function siteBoxes(g: Strategy | undefined, map: GlobeProjection): LabelBox[] {
+	const z = map.zoom;
+	if (!g?.sites.size || z < 1.5) return empty;
+	const key = [
+		g.siteRevision, map.longitude, map.latitude, map.radius, map.pitch, map.centerX, map.centerY,
+	].join("/");
+	const previous = sites.get(g);
+	if (previous?.key === key) return previous.boxes;
+	const boxes: LabelBox[] = [];
+	const scale = Math.min(24, Math.max(4.5, 1.8 + 0.39 * z));
+	const icon = 9 + z * 2.8;
+	const half = z < 4 ? icon / 2 : 5 * scale;
+	const above = z < 4 ? icon * 0.72 : 9 * scale;
+	const below = z < 4 ? icon * 0.3 + z * 1.3 + 5 : 5 * scale;
+	for (const {tile} of g.sites.values()) {
+		const p = map.project(g.x(tile) + 0.5, g.y(tile) + 0.5);
+		if (!p || p.x < -half || p.y < -below || p.x > map.centerX * 2 + half || p.y > map.centerY * 2 + above)
+			continue;
+		boxes.push([p.x - half, p.y - above, p.x + half, p.y + below]);
+	}
+	sites.set(g, {key, boxes});
+	return boxes;
+}
+
+export function armyCount(count: number) {
+	const n = Math.floor(count);
+	if (n < 1000) return String(n);
+	const million = n >= 1000000;
+	const scaled = n / (million ? 1000000 : 1000);
+	return String(Math.floor(scaled * 10) / 10).replace(".", language==="en"?".":",") + (million ? tr(" Mn") : tr(" B"));
+}
+
+// Reserve room below the lettering first, then try the upper and more distant positions.
+export function armyBox(
+	x: number,
+	y: number,
+	width: number,
+	offset: number,
+	w: number,
+	h: number,
+	boxes: LabelBox[],
+	structures: LabelBox[] = empty,
+) {
+	if (x < 12 || x > w - 12) return undefined;
+	const side = width / 2 + 15;
+	let fallback: LabelBox | undefined;
+	for (const [dx, dy] of [
+		[0, offset],
+		[0, -offset],
+		[0, offset + 21],
+		[0, -offset - 21],
+		[0, 0],
+		[side, -offset],
+		[-side, offset],
+		[side, offset],
+		[-side, -offset],
+		[side, 0],
+		[-side, 0],
+	]) {
+		const left = Math.round(x + dx - width / 2),
+			top = Math.round(y + dy - 9);
+		const right = left + width,
+			bottom = top + 18;
+		if (left < 2 || right > w - 2 || top < (w < 750 ? 80 : 45) || bottom > h - 60) continue;
+		if (boxes.some((b) => left < b[2] + 2 && right > b[0] - 2 && top < b[3] + 2 && bottom > b[1] - 2)) continue;
+		const box: LabelBox = [left, top, right, bottom];
+		if (structures.some((b) => left < b[2] + 2 && right > b[0] - 2 && top < b[3] + 2 && bottom > b[1] - 2)) {
+			fallback ??= box;
+			continue;
+		}
+		boxes.push(box);
+		return box;
+	}
+	// In dense areas retain a readable troop count above map symbols.
+	if (fallback) boxes.push(fallback);
+	return fallback;
+}

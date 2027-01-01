@@ -1,0 +1,24 @@
+name: Community checks
+on: [push, pull_request, workflow_dispatch]
+concurrency:
+  group: community-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/check-public.mjs
+      - run: npm ci --no-fund --no-audit
+      - run: npm test
+      - run: npm run build-prod
+      - run: test -s out/index.html && test -s out/terrain-bundle.js
+      - run: cmp resources/atlas/foundry/LICENSE.txt out/atlas/foundry/LICENSE.txt

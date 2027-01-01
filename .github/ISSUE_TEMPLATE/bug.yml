@@ -1,0 +1,26 @@
+name: Bug report
+description: Report a reproducible gameplay, audio or interface problem.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: For sensitive vulnerabilities, follow SECURITY.md. Remove personal details from screenshots.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include map, country, mode, settings and the last action before the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Build, OS, browser, GPU and viewport
+    validations:
+      required: true

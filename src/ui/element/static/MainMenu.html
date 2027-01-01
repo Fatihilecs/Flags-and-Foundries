@@ -1,0 +1,40 @@
+<main id="menu">
+ <div id="mill" aria-hidden="true"></div>
+ <form id="start" novalidate>
+  <div class="logo dev-title"><span>COMMUNITY BUILD</span>Flags &amp; Foundries</div>
+  <div class="credit">Bir <strong>Fatihilecs</strong> Oyunu</div>
+  <div class="field"><input id="playerNameInput" aria-label="Oyuncu adı" value="Oyuncu" placeholder="Oyuncu adı" enterkeyhint="go" autocomplete="off" spellcheck="false" aria-describedby="error"><label for="playerNameInput" title="Adı değiştir"><i data-ico="pencil"></i></label></div>
+  <div id="error" aria-live="polite"></div>
+  <button id="btnStartSingleplayer" title="Tek oyunculu"><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M1 0 16 9 1 18Z"/></svg><span>Oyna</span></button>
+ </form>
+ <div class="sheet" id="sheet" inert>
+  <div class="sheetTitle"><button data-do="back" id="closeSetup" aria-label="Ana menüye dön" title="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4l-8 8 8 8M3 12h19"/></svg></button><h1 id="sheetTitle" tabindex="-1"></h1></div>
+  <div id="preferences" hidden></div>
+  <form id="setup" hidden novalidate>
+   <div class="tabs"><button type="button" id="fast" aria-pressed="true">Hızlı maç</button><button type="button" id="custom" aria-pressed="false">Özel maç</button></div>
+   <div class="scenario">
+    <canvas width="920" height="280" id="preview" aria-hidden="true"></canvas>
+    <div id="choice">
+     <button type="button" id="prevCountry" aria-label="Önceki ülke">‹</button>
+     <label><img id="teamFlag" alt="" hidden><select id="setup-nation" aria-label="Yöneteceğin ülke"></select></label>
+     <button type="button" id="nextCountry" aria-label="Sonraki ülke">›</button>
+    </div>
+   </div>
+   <div id="scenarioFields"></div>
+   <div id="rules">
+    <div id="preset">
+     <span title="Altın"><i data-ico="coins"></i><b id="presetGold"></b></span>
+     <span title="Asker"><i data-ico="army"></i><b id="presetTroops"></b></span>
+     <span title="Oyun hızı"><i data-ico="clock"></i><b id="presetSpeed"></b></span>
+    </div>
+    <div id="advanced" hidden></div>
+   </div>
+   <div class="launch"><div id="lobbyError" role="alert"></div><button type="button" id="resetMatch" title="Varsayılanlara dön" hidden>Sıfırla</button><button type="submit" id="launch" class="startMatch">Maçı başlat</button></div>
+  </form>
+ </div>
+ <footer id="menuActions"><nav><button data-do="prefs" id="prefs" aria-label="Ayarlar" title="Ayarlar"><i data-ico="gear"></i></button><button id="toggleSound" data-do="sound" title="Ses" aria-label="Ses"><i id="soundIcon" data-ico="sound"></i></button><button data-do="full" title="Tam ekran" aria-label="Tam ekran"><i data-ico="full"></i></button><button data-do="help" title="Nasıl oynanır?" aria-label="Nasıl oynanır?"><i data-ico="book"></i></button></nav><nav>
+  <a class="channel" id="youtubeChannel" href="https://www.youtube.com/@Fatihilecs" target="_blank" rel="noopener noreferrer" aria-label="Fatihilecs YouTube kanalı (yeni sekmede açılır)" title="YouTube · @Fatihilecs">
+   <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 4C2 4 1 4 1 12s1 8 11 8 11 0 11-8-1-8-11-8ZM10 8.5v7l6-3.5Z"/></svg>
+  </a>
+  <button data-do="more" title="Bilgi ve bağlantılar" aria-label="Bilgi ve bağlantılar"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/></svg></button></nav></footer>
+</main>

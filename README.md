@@ -1,0 +1,50 @@
+# Flags & Foundries
+
+A game by [Fatihilecs Games](https://github.com/Fatihilecs)
+
+**Community edition · 0.1.2 · Real-time strategy for the browser**
+
+[Play locally](#play-locally) · [Developer guide](docs/DEVELOPMENT.md) · [Roadmap](ROADMAP.md) · [Contribution guide](CONTRIBUTING.md) · [License draft](LICENSE.md)
+
+![The community title screen with the animated factory and a freight train](docs/images/menu.png)
+
+Choose a nation on the Europe or World map. Decide how much of your army to commit at the border, when to invest in cities and industry, and whether a naval landing is worth the risk. Zoom from a globe down to a single front and use the command wheel to issue orders.
+
+**[Watch the trailer at F Games Showcase · 08:28](https://youtu.be/_0F_QDCosd8?t=508)** · [Fatihilecs on YouTube](https://www.youtube.com/@Fatihilecs)
+
+> **Review snapshot.** This repository is being prepared for a source-available release. Community terms and the contributor agreement are drafts. Third-party materials retain their existing licenses. Please wait for the submission process to open before sending patches.
+
+## Play locally
+
+Use Node.js 22 with npm and a WebGL 2 browser. Run these commands in the folder containing package.json.
+
+```sh
+npm ci
+npm test
+npm run build-prod
+npm run preview
+```
+
+Open [the local client](http://127.0.0.1:8080/). The server listens on loopback. For live development run `npm run dev` instead of the last two commands. The map codec and protocol are included in this tree. No submodule setup, release credentials or external map server is required.
+
+For a first match, enter a name, choose **Play**, select Europe or World, choose a country and start. Open settings to change the interface language. English, Turkish, German and Spanish are included.
+
+## Two maps, two views
+
+| Europe · 1024 × 768 | World · 1280 × 720 |
+| --- | --- |
+| ![Europe map centered on Türkiye](docs/images/Europe.png) | ![World map focused on the eastern Mediterranean](docs/images/World.png) |
+
+These screenshots come from the community build. Country ownership, routes, strategy systems, WebGL rendering and controls are available for testing. Terrain uses a simplified palette with synthetic elevations. Audio uses test signals. The official score, release sound effects, high-resolution atlas, studio logos and distribution credentials are excluded.
+
+## Work on the game
+
+- For a map or camera bug, include the viewport dimensions, zoom level, map, country and steps to reproduce it.
+- For a balance change, explain how a player’s decision changes and add a repeatable simulation test.
+- For a translation fix, include the language, screen and affected text.
+
+Read the [development notebook](docs/DEVELOPMENT.md), [security policy](SECURITY.md) and [contributor agreement draft](CLA.md). The current [roadmap](ROADMAP.md) lists areas under consideration.
+
+## Origins and permissions
+
+Built on [WarFront.io](https://github.com/WarFrontIO/client) by the WarFront.io Team. Its MIT terms remain in effect for the upstream code. The [community license draft](LICENSE.md) proposes separate terms for eligible original work. See the [third-party notices](THIRD_PARTY_LICENSES.md) and [source inventory](docs/PROVENANCE.md) before reusing any part of this project.

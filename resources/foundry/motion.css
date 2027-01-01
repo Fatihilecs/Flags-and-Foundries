@@ -1,0 +1,62 @@
+/* Separate the base position (translate) from the navigation offset (transform). */
+#menu {
+ --travel:clamp(60px,8.5vw,140px);
+ --follow:34px;
+ --out:cubic-bezier(.4,0,.82,.56);
+ --in:cubic-bezier(.16,.78,.22,1);
+}
+#start, #menu footer, #sheet{
+ opacity:1;pointer-events:auto;
+ transition:transform 390ms var(--in) 130ms,opacity 245ms ease-out 135ms;
+}
+#start,#menu footer{transform:translateX(0)}
+#menu.editing #start,#menu.editing footer{
+ transform:translateX(calc(-1 * var(--travel)));
+ opacity:0;pointer-events:none;
+ transition:transform 210ms var(--out),opacity 185ms ease-in
+}
+#sheet{translate:0 0;transition:translate 400ms var(--in) 130ms,opacity 235ms ease-out 132ms}
+#menu:not(.editing) #sheet{
+ opacity:0;pointer-events:none;translate:var(--travel) 0;
+ transition:translate 210ms var(--out),opacity 185ms ease-in
+}
+#menu #sheet[inert],#menu [inert] *{pointer-events:none}
+#menu.editing #prefs svg{transform:rotate(80deg)}
+#menu:not(.editing) .field,#menu:not(.editing) #btnStartSingleplayer,#menu:not(.editing) .credit{
+ transition:transform .36s var(--in) .17s,background-color .16s,color .16s
+}
+#menu:not(.editing) #btnStartSingleplayer{transition-delay:.205s,0s,0s}
+#menu.editing :is(.field,#btnStartSingleplayer,.credit){transform:translateX(calc(-1 * var(--follow)));transition:transform .21s var(--out)}
+#menu.editing #preferences .row,#menu.editing #setup>:is(.tabs,.scenario,#rules,.launch){
+ animation:followIn 330ms var(--in) calc(150ms + var(--i,0) * 24ms) backwards
+}
+#setup .scenario{--i:1}
+#setup #rules{--i:2}
+#setup .launch{--i:3}
+@keyframes followIn{from{opacity:0;transform:translateX(var(--follow))}to{opacity:1;transform:translateX(0)}}
+#sheet .sheetTitle button svg{transition:transform .22s var(--in)}
+#sheet .sheetTitle button:hover svg{transform:translateX(-4px)}
+#preferences .row,.row input[type=checkbox],.sheet input[type=checkbox]{
+ transition:background-color .22s,border-color .28s,color .22s
+}
+#preferences .row:hover{background:color-mix(in srgb,var(--type) 5%,transparent)}
+#menu .sheet{transition-property:translate,opacity,background-color,color;transition-duration:400ms,235ms,.32s,.3s;transition-delay:130ms,132ms,0s,0s}
+#rules{overflow:hidden;display:flow-root}
+.tabs{position:relative}
+.tabs button[aria-pressed=true]{border-color:var(--faint)}
+.tabs:after{content:'';position:absolute;width:50%;height:2px;bottom:0;left:0;background:var(--red);transition:transform .33s cubic-bezier(.33,0,.15,1)}
+.tabs:has(#custom[aria-pressed=true]):after{transform:translateX(100%)}
+.side-panel,dialog.ff-dialog{animation:none}
+dialog.ff-dialog[open]::backdrop{animation:appear .25s ease-out}
+dialog.ff-dialog.leaving::backdrop{animation:veilOut .17s ease-in forwards}
+@keyframes veilOut{to{opacity:0}}
+#GameHudContainer:not([hidden]) .status-bar{animation:enterTop .38s .09s var(--ease-ui) backwards}
+#GameHudContainer:not([hidden]) #command{animation:enterBottom .38s .12s var(--ease-ui) backwards}
+:root{--ease-ui:cubic-bezier(.2,.78,.25,1)}
+@keyframes enterTop{from{opacity:0;translate:0 -22px}}
+@keyframes enterBottom{from{opacity:0;translate:0 24px}}
+@media(prefers-reduced-motion:reduce){
+ #menu{--travel:20px;--follow:5px}
+ #GameHudContainer:not([hidden]) :is(.status-bar,#command){animation:none}
+}
+.still dialog.ff-dialog::backdrop{animation:none}

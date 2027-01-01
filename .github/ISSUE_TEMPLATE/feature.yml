@@ -1,0 +1,21 @@
+name: Feature proposal
+description: Suggest a change to Flags & Foundries.
+title: "[Idea] "
+body:
+  - type: textarea
+    id: situation
+    attributes:
+      label: What choice or problem does a player face?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe a turn or match where this would make a difference.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Balance, touch controls and performance

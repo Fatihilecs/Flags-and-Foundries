@@ -1,0 +1,194 @@
+import {tr} from "../../i18n/Locale";
+import {mapDetails} from "../../renderer/MapDetails";
+import {initForeign} from "./Foreign";
+import {initOrders} from "./Orders";
+import {initMapLayers} from "./MapLayers";
+import {initSettings} from "./SettingsPanel";
+import {mapNavigationHandler as nav} from "../../game/action/MapNavigationHandler";
+import {playerNameRenderingManager} from "../../renderer/manager/PlayerNameRenderingManager";
+import {gameTicker} from "../../game/GameTicker";
+import {registerSettingListener} from "../../util/settings/UserSettingManager";
+import {blockInteraction} from "../UIEventResolver";
+import {hideAllUIElements, loadStaticElement, showUIElement} from "../UIManager";
+import {interactionManager} from "../../event/InteractionManager";
+import {mapActionHandler} from "../../game/action/MapActionHandler";
+import {gameResultRegistry, gameInitRegistry, gameStartRegistry, quitGame} from "../../game/Game";
+import {isPlaying} from "../../game/GameData";
+import {clientPlayer} from "../../game/player/PlayerManager";
+import {strategy} from "../../game/strategy/Strategy";
+import {
+	button,
+	byId,
+	closeSurface,
+	dismissDialog,
+	help,
+	paragraph,
+	setFlag,
+	showDialog,
+	write,
+} from "../foundry/Interface";
+import {addIcons} from "../foundry/Icons";
+import {attackPower, count, elapsedTime, percent, shortCount} from "../foundry/Readout";
+
+//@module ui
+
+loadStaticElement("GameHud");
+const hud = byId("GameHudContainer");
+addIcons(hud);
+interactionManager.draggable.add(hud);
+for (const id of ["statusBar", "mapTools", "zoomTools", "offer", "command", "dispatch", "worldNews"])
+	blockInteraction(id);
+initMapLayers();
+initOrders();
+initForeign();
+initSettings();
+
+// Read the live safe-area offsets and flexible resource strip after layout,
+// never from a render loop. Floating sheets need not reflow the whole map.
+const fixed = Array.from(
+	hud.querySelectorAll<HTMLElement>("#statusBar > *,#mapTools,#zoomTools,#worldNews,#offer,#command"),
+);
+function reserveControls() {
+	const boxes: typeof mapDetails.hudBoxes = [];
+	for (const el of fixed) {
+		const r = el.getBoundingClientRect();
+		if (r.width && r.height)
+			boxes.push([Math.floor(r.left) - 4, Math.floor(r.top) - 4, Math.ceil(r.right) + 4, Math.ceil(r.bottom) + 4]);
+	}
+	mapDetails.hudBoxes = boxes;
+	mapDetails.hudRevision++;
+}
+const observer = new ResizeObserver(reserveControls);
+for (const el of fixed) observer.observe(el);
+observer.observe(hud);
+
+const home = byId("findTerritory"),
+	flag = byId("nation");
+byId("viewGlobe").onclick = () => {
+	closeSurface();
+	nav.focus();
+};
+home.onclick = flag.onclick = () => {
+	closeSurface();
+	const anchor = playerNameRenderingManager.getPlayerData(clientPlayer).getAnchor();
+	if (anchor) nav.focus(anchor);
+};
+
+function leave() {
+	dismissDialog();
+	closeSurface();
+	quitGame();
+	hideAllUIElements();
+	showUIElement("MainMenu");
+}
+hud.addEventListener("click", (event) => {
+	const action = (event.target as Element).closest<HTMLElement>("[data-do]")?.dataset["do"];
+	switch (action) {
+		case "quit":
+			showDialog(tr("Maçtan ayrıl"), [
+				paragraph(tr("Bu maçtaki ilerlemen silinecek. Ana menüye dönmek istiyor musun?")),
+				button(tr("Maçtan ayrıl"), leave, "row danger"),
+				button(tr("Vazgeç"), dismissDialog),
+			]);
+			break;
+		case "help":
+			help();
+			break;
+		case "in":
+		case "out": {
+			const x = innerWidth / 2,
+				y = innerHeight / 2;
+			nav.onMultiTouch(x, y, x, y, action === "in" ? 1.35 : 1 / 1.35);
+			break;
+		}
+	}
+});
+
+const clock = byId("gameClock");
+registerSettingListener("hud-clock", (show) => (byId("clock").hidden = !show));
+const slider = byId<HTMLInputElement>("sliderAttackHidden");
+const range = byId("sliderAttackStrength");
+const share = byId("sliderAttackNumber"),
+	committed = byId("committed");
+const balance = byId("goldValue"),
+	army = byId("armyValue"),
+	limit = byId("limit"),
+	density = byId("selectorDensityNumber");
+const bar = byId<HTMLButtonElement>("economyBar");
+let power = 0;
+
+function updateDispatch() {
+	const text = count(Math.floor((clientPlayer.getTroops() * power) / 1000));
+	if (committed.textContent !== text || slider.getAttribute("aria-valuenow") !== slider.value) {
+		write(committed, text);
+		slider.setAttribute("aria-valuenow", slider.value);
+		slider.setAttribute("aria-valuetext", (share.textContent ?? "") + " · " + text + tr(" asker"));
+	}
+}
+
+function setRatio() {
+	power = attackPower(slider.valueAsNumber);
+	range.style.setProperty("--pos", String(slider.valueAsNumber / 10) + "%");
+	write(share, percent(power / 1000));
+	mapActionHandler.setPower(power);
+	updateDispatch();
+}
+slider.oninput = setRatio;
+slider.onchange = setRatio;
+
+function updateTroops() {
+	const troops = clientPlayer.getTroops(),
+		gold = clientPlayer.gold,
+		capacity = clientPlayer.getCapacity();
+	const small = innerWidth <= 640;
+	home.hidden = !clientPlayer.getTerritorySize();
+	const goldText = count(gold);
+	const troopsText = count(troops);
+	const total = count(capacity);
+	write(balance, gold >= (small ? 1e6 : 1e7) ? shortCount(gold) : goldText);
+	write(army, small && (innerWidth < 385 || troops >= 1e7) ? shortCount(troops) : troopsText);
+	write(limit, capacity ? "/ " + (small ? shortCount(capacity) : total) : "");
+	write(density, capacity ? percent(troops / capacity) : "");
+	const title = tr("Emir merkezi · ") + goldText + tr(" altın · ") + troopsText + " / " + total + tr(" asker");
+	if (bar.title !== title) {
+		bar.title = title;
+		bar.setAttribute("aria-label", title);
+	}
+	updateDispatch();
+}
+window.addEventListener("resize", () => {
+	if (isPlaying) updateTroops();
+});
+gameTicker.registry.register(() => {
+	if (gameTicker.getTickCount() % 2 === 0) updateTroops();
+	if (gameTicker.getTickCount() % 20 === 0) write(clock, elapsedTime(gameTicker.getElapsedTime()));
+});
+
+gameInitRegistry.register(() => {
+	closeSurface();
+	hideAllUIElements();
+	showUIElement("GameHud");
+	write(clock, "00:00");
+	flag.hidden = !clientPlayer.flag;
+	flag.title = clientPlayer.name + tr(" · Toprağımı bul");
+	setFlag(byId<HTMLImageElement>("nationFlag"), clientPlayer.flag);
+	bar.disabled = true;
+	byId("spawnHint").hidden = !!strategy?.settings.nations.length;
+	slider.value = "500";
+	setRatio();
+	updateTroops();
+});
+gameStartRegistry.register(() => {
+	bar.disabled = false;
+	byId("spawnHint").hidden = true;
+	updateTroops();
+});
+
+gameResultRegistry.register((result) => {
+	closeSurface();
+	showDialog(
+		tr("Maç sonucu"),
+		[paragraph(result.getWinnerString()), button(tr("Ana menüye dön"), leave, "row hot")],
+		false,
+	);
+});

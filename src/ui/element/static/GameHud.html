@@ -1,0 +1,84 @@
+<main id="GameHudContainer" aria-label="Oyun haritası">
+ <canvas id="cityLabels" width="1" height="1" aria-hidden="true"></canvas>
+ <canvas id="civilizations" aria-hidden="true"></canvas>
+ <canvas id="strategyMap" aria-hidden="true"></canvas>
+ <header id="statusBar" class="status-bar">
+  <button class="brand" data-do="quit" title="Ana menü" aria-label="Ana menü"><span aria-hidden="true">⌂</span></button>
+  <button id="nation" hidden data-do="home" title="Kendi toprağımı bul"><img id="nationFlag" alt=""></button>
+  <button id="economyBar" class="resources" aria-controls="orders" disabled aria-label="Altın, ordu ve emirler" data-do="orders" title="Emir merkezi">
+   <span><i data-ico="coins"></i><span><strong id="goldValue"></strong></span></span>
+   <span><i data-ico="army"></i><span><strong id="armyValue"></strong><span id="limit"></span><output id="selectorDensityNumber" title="Kapasite kullanımı"></output></span></span>
+   <span class="orders"><i data-ico="orders"></i></span>
+  </button>
+  <div id="clock"><i data-ico="clock"></i><time id="gameClock">00:00</time></div>
+  <button id="openSettings" data-do="settings" aria-controls="SettingsPanel" aria-label="Ayarlar" title="Ayarlar"><i data-ico="gear"></i></button>
+  <button id="exitGame" data-do="quit" title="Maçtan ayrıl" aria-label="Maçtan ayrıl"><i data-ico="leave"></i></button>
+ </header>
+ <aside class="tools metal" id="mapTools">
+  <button title="Genel görünüm" id="viewGlobe" aria-label="Genel görünüm"><i data-ico="globe"></i></button>
+  <button title="Toprağımı bul" id="findTerritory" aria-label="Toprağımı bul"><i data-ico="focus"></i></button>
+  <button title="Harita katmanları" id="mapLayers" aria-controls="mapLayerPanel" aria-expanded="false" aria-label="Harita katmanları"><i data-ico="layers"></i></button>
+ </aside>
+ <aside class="zoom metal" id="zoomTools"><button data-do="in" aria-label="Yakınlaş"><i data-ico="plus"></i></button><button data-do="out" aria-label="Uzaklaş"><i data-ico="minus"></i></button></aside>
+ <button id="worldNews" hidden class="metal" data-do="dip" title="Diplomasi" aria-label="Diplomasi"><i data-ico="mail"></i><span id="unread" hidden></span></button>
+ <section id="offer" hidden class="metal">
+  <button data-do="country" id="offerInfo"><img class="flag" id="offerFlag" hidden alt=""><span><strong id="offerName"></strong><span id="offerKind"></span></span></button>
+  <button id="yes" data-do="accept" title="Kabul et" aria-label="Kabul et"><i data-ico="check"></i></button>
+  <button id="no" data-do="reject" title="Reddet" aria-label="Reddet"><i data-ico="close"></i></button>
+  <div id="timer"></div>
+ </section>
+ <section id="command" class="metal">
+  <label for="sliderAttackHidden" title="Saldırı oranı"><i data-ico="swords"></i><output id="sliderAttackNumber"></output></label>
+  <div class="range" id="sliderAttackStrength"><div id="track"></div><div id="handle"></div><input id="sliderAttackHidden" type="range" min="0" max="1000" value="500" aria-label="Saldırı oranı"></div>
+  <span title="Gönderilecek asker"><i data-ico="army"></i><strong id="committed"></strong></span>
+ </section>
+
+ <div id="anchor" hidden aria-hidden="true"></div>
+ <section id="orderWheel" class="command-wheel" hidden aria-label="Yerel emirler">
+  <div id="wheelOptions"></div>
+  <button type="button" id="wheelClose" class="slot center" aria-label="Menüyü kapat">
+   <i data-ico="close"></i><strong id="wheelTitle"></strong><small id="wheelState"></small>
+  </button>
+ </section>
+ <section id="orders" class="side-panel" hidden aria-label="Emirler">
+  <h2><span id="orderTitle"></span><button id="cancelOrder" aria-label="İptal"><i data-ico="close"></i></button></h2>
+  <div id="orderBody"></div>
+  <p id="orderNote"></p>
+  <button id="confirmOrder" class="row hot" hidden>Onayla</button>
+ </section>
+ <section id="mapLayerPanel" class="side-panel" aria-label="Harita katmanları" hidden>
+        <h2>Harita katmanları<button type="button" id="closeLayers" aria-label="Kapat"><i data-ico="close"></i></button></h2>
+		<div class="map-options">
+			<button id="mapAuto" aria-pressed="true">Otomatik</button>
+			<button id="mapTerrain" aria-pressed="false">Arazi</button>
+			<button id="mapPolitical" aria-pressed="false">Siyasi</button>
+		</div>
+		<div class="map-options">
+			<button id="civilizationsToggle">Medeniyet isimleri</button>
+			<button id="supplyToggle">İkmal</button>
+		</div>
+		<div class="map-options">
+			<button id="mapLabels" aria-pressed="true">Şehir adları</button>
+			<button id="mapSnow" aria-pressed="false">Kış</button>
+		</div>
+		<label class="country-opacity" for="countryOpacity">Yakın planda ülke rengi
+			<output id="opacityValue" for="countryOpacity"></output>
+			<input id="countryOpacity" type="range" min="0" max="100" step="1" value="65">
+		</label>
+		<label class="country-opacity" for="cameraPitch">Kamera eğimi
+			<output id="pitchValue" for="cameraPitch"></output>
+			<input id="cameraPitch" type="range" min="0" max="62" step="1" value="55">
+		</label>
+		<input id="findPlace" type="search" placeholder="Şehir ara" aria-label="Şehir ara" autocomplete="off" maxlength="50">
+		<div id="placeResults" aria-live="polite"></div>
+		<a href="/atlas/credits.txt" target="_blank" rel="noopener" class="atlas-credits">Harita verileri · Natural Earth, WarFront.io</a>
+	</section>
+ <section id="SettingsPanel" class="side-panel" aria-label="Ayarlar" hidden>
+  <h2>Ayarlar<button id="closeSettings" aria-label="Kapat"><i data-ico="close"></i></button></h2>
+  <div id="gamePreferences"></div>
+  <button class="row" data-do="help">Nasıl oynanır?<i data-ico="book"></i></button>
+  <button class="row danger" data-do="quit">Maçtan ayrıl</button>
+ </section>
+ <div id="dispatch" role="status" hidden></div>
+ <div id="spawnHint" role="status" hidden>Başlamak için boş bir kara parçasına dokun.</div>
+</main>
