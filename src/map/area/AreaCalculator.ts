@@ -17,13 +17,14 @@ The Initial Developer and Original Developer is Fatihilecs.
 Portions created by Fatihilecs are Copyright (c) 2027 Fatihilecs.
 All Rights Reserved.
 */
+import {areaSpan, readySea} from "../PreparedSea";
 import {wrapsSea} from "../SeaGeometry";
 import {territoryManager} from "../../game/TerritoryManager";
 import {gameMap} from "../../game/GameData";
 import {checkLineOfSight} from "../../util/VoxelRayTrace";
 
 class AreaCalculator {
-	readonly AREA_SIZE = 50;
+	readonly AREA_SIZE = areaSpan;
 	private readonly queue = new Uint16Array(2 * this.AREA_SIZE ** 2);
 	private readonly parents = new Uint16Array(this.AREA_SIZE ** 2);
 	private graph: Area[]; //Temporary storage for the areas
@@ -31,12 +32,25 @@ class AreaCalculator {
 	areaIndex: Uint16Array;
 	isLoaded = false;
 
+	clear() {
+		this.graph = [];
+		this.areaIndex = new Uint16Array(0);
+		this.nodeIndex = [];
+		this.isLoaded = false;
+	}
+
 	/**
 	 * Preprocesses the map into areas.
 	 */
 	preprocessMap(): number {
 		this.isLoaded = true;
 		this.graph = [];
+		const cached = readySea(gameMap);
+		if (cached) {
+			this.nodeIndex = cached.nodeIndex;
+			this.areaIndex = cached.areaIndex;
+			return this.nodeIndex.length;
+		}
 		this.nodeIndex = [[]];
 		this.areaIndex = new Uint16Array(gameMap.width * gameMap.height);
 		currentNodeId = 0;

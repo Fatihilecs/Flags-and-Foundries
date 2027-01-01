@@ -33,6 +33,13 @@ class SpawnManager {
 	backupPoints: number[];
 	isSelecting: boolean;
 
+	clear() {
+		this.spawnPoints = [];
+		this.backupPoints = [];
+		this.spawnData = [];
+		this.isSelecting = false;
+	}
+
 	/**
 	 * Initialize the spawn manager with the given maximum number of players.
 	 *

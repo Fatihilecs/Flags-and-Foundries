@@ -19,6 +19,7 @@ All Rights Reserved.
 */
 import {tr} from "../i18n/Locale";
 import {mapDetails} from "./MapDetails";
+import {visibleSites} from "./VisibleSites";
 import {visibleBlocks} from "./TerrainGrid";
 import {mapNavigationHandler} from "../game/action/MapNavigationHandler";
 import {buildings, rules, weapons, type Action, type Kind, type Weapon} from "../game/strategy/Balance";
@@ -173,7 +174,7 @@ export function drawStrategy(c: CanvasRenderingContext2D, g: Strategy, id: numbe
 			line(points, "#d4c7a7", 2);
 			c.setLineDash([]);
 		}
-		for (const s of g.sites.values()) {
+		for (const s of visibleSites(g, map)) {
 			const p = pos(s.tile);
 			if (!visible(p)) continue;
 			const size = Math.min(48, 9 + z * 2.8);
@@ -195,7 +196,7 @@ export function drawStrategy(c: CanvasRenderingContext2D, g: Strategy, id: numbe
 				c.fillText(String(s.level), p.x + size * 0.26 + Math.min(100,z*1.7), p.y + Math.min(72,z+7));
 			}
 		}
-		for (const d of [...g.trades, ...g.fleet, ...g.trains]) {
+		for (const batch of [g.trades, g.fleet, g.trains]) for (const d of batch) {
 			if (z >= 4 && ("hp" in d || d.from.kind !== "factory")) {
 				const {x,y} = g.sailing(d);
 				const p = map.project(x,y,true);
@@ -210,7 +211,7 @@ export function drawStrategy(c: CanvasRenderingContext2D, g: Strategy, id: numbe
 			const tile = g.position(d),
 				p = pos(tile);
 			if (!visible(p)) continue;
-			const next = pos(g.position({...d, index: d.index + 1}));
+			const next = pos(g.position(d, 1));
 			c.save();
 			c.translate(p.x, p.y);
 			if (next) c.rotate(Math.atan2(next.y - p.y, next.x - p.x));
@@ -278,7 +279,7 @@ export function drawStrategy(c: CanvasRenderingContext2D, g: Strategy, id: numbe
 		c.fillRect(b.x-radius,b.y-radius,2*radius,2*radius);
 		c.globalAlpha=1;
 	}
-	for (const m of [...g.missiles, ...g.interceptors]) {
+	for (const batch of [g.missiles, g.interceptors]) for (const m of batch) {
 		const p = pos(g.flight(m));
 		if (!p) continue;
 		const color = "targets" in m ? "#54ecff" : "#ff623f";

@@ -18,6 +18,7 @@ Portions created by Fatihilecs are Copyright (c) 2027 Fatihilecs.
 All Rights Reserved.
 */
 import {tr, languages, automatic, savedLanguage, setLanguage, languageChanged} from "../../i18n/Locale";
+import {showBenchmark} from "./PerformanceTest";
 import {soundSettings} from "../foundry/SoundSettings";
 import {choices, defaults, graphics, changeGraphic, type OptionKey} from "../../renderer/Graphics";
 import {
@@ -142,6 +143,9 @@ function createSettings() {
 			inputs[i].disabled = key === "dust" && !appearance.motion;
 		}),
 	);
+	const benchmark = button(tr("Performans testi · 60 sn"), showBenchmark);
+	benchmark.id = "benchmark";
+	group.prepend(benchmark);
 	const sound = section(tr("Ses ve müzik"));
 	soundSettings(sound);
 	inputs[1].parentElement?.after(sound);
@@ -226,6 +230,7 @@ function createSettings() {
 export function mountSettings(parent: HTMLElement) {
 	if (!group.hasChildNodes()) createSettings();
 	parent.append(group);
+	byId("benchmark").hidden = parent.id !== "preferences";
 }
 
 export function initSettings() {

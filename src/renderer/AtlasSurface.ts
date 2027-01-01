@@ -17,6 +17,7 @@ The Initial Developer and Original Developer is Fatihilecs.
 Portions created by Fatihilecs are Copyright (c) 2027 Fatihilecs.
 All Rights Reserved.
 */
+import {MaterialCache} from "./MaterialCache";
 import {ProjectedTerrain} from "./ProjectedTerrain";
 import {graphics} from "./Graphics";
 import type {GameGLContext} from "./GameGLContext";
@@ -46,6 +47,8 @@ export class AtlasSurface {
 	private regionFailed = false;
 	private detailStarted = false;
 	private readonly projection = new ProjectedTerrain(this.ctx);
+	private readonly shading = new MaterialCache(this.ctx);
+	private materialsRevision = 0;
 	private meshKey = "";
 	private count = 0;
 	grid?: TerrainGrid;
@@ -53,7 +56,7 @@ export class AtlasSurface {
 	constructor(private readonly ctx: GameGLContext, private readonly map: GlobeProjection, private readonly root: string) {
 		const gl = ctx.raw;
 		this.program = ctx.requireProgram(atlasVertexShader,atlasFragmentShader,"Atlas shader failed");
-		this.uniforms = ctx.loadUniforms(this.program,"cachedUV","cachedDepth","elevation","dimensions","span","relief","camera","origin","viewport",
+		this.uniforms = ctx.loadUniforms(this.program,"cachedUV","cachedDepth","cachedSurface","elevation","dimensions","span","relief","camera","origin","viewport",
 			"baseMap","pages","lookup","territory","owners","palette","noiseMap","paletteMode","borderStyle","oceanStyle","zoom","display","seconds","mode","lod","material","urban","regional","hasRegion");
 		this.offsets = ctx.createBuffer();
 		this.array = ctx.createVertexArray(this.program,{name:"corner",size:2,type:gl.FLOAT,buffer:this.offsets});
@@ -101,6 +104,7 @@ export class AtlasSurface {
 				if (kind === "material") gl.generateMipmap(gl.TEXTURE_2D);
 				this.ctx.deleteTexture(this[kind]);
 				this[kind] = texture;
+				this.materialsRevision++;
 			} finally {
 				image.close();
 			}
@@ -194,7 +198,7 @@ export class AtlasSurface {
 		}
 		// The pick pass reuses the instance buffer, so include its viewport
 		// and origin in the key. The LOD blend itself is a shader uniform.
-		const key = [Number(!!grid.regional),map.longitude,map.latitude,map.pitch,map.radius,x,y,w,h,step,blend].join("/");
+		const key = [Number(!!grid.regional),map.revision,x,y,w,h,step,blend].join("/");
 		if (key !== this.meshKey) {
 			this.meshKey = key;
 			this.count = 0;
@@ -230,6 +234,7 @@ export class AtlasSurface {
 		u.set1i("mode",mode);
 		u.set1i("cachedUV",11);
 		u.set1i("cachedDepth",12);
+		u.set1i("cachedSurface",13);
 		u.set1f("seconds",seconds);
 		u.set1i("paletteMode",Number(mapDetails.print) + 2*Number(mapDetails.night));
 		u.set1i("borderStyle",graphics.borders);
@@ -258,14 +263,25 @@ export class AtlasSurface {
 			rasterize();
 		})) {
 			u.set1i("mode",4);
+			const clipped = ctx.clipDisc(gl.canvas.width, gl.canvas.height, (map.radius * (1 + map.tilt) +
+				grid.factor * map.reliefScale) * ctx.density);
 			ctx.drawInstances(0,3,1);
-		} else rasterize();
+			if (clipped) gl.disable(gl.SCISSOR_TEST);
+		} else {
+			if (!mode && map.zoom > 3 && !mapDetails.winter &&
+				this.shading.prepare(key + "/" + this.pages.revision + "/" + this.materialsRevision + "/" + graphics.waves, () => {
+					u.set1i("mode",5);
+					rasterize();
+				})) u.set1i("mode",6);
+			rasterize();
+		}
 		if (!mode) ctx.startBlendNatural();
 		gl.disable(gl.DEPTH_TEST);
 	}
 
 	dispose() {
 		this.projection.dispose();
+		this.shading.dispose();
 		this.controller.abort();
 		this.regionRequest?.abort();
 		mapDetails.cities = null;

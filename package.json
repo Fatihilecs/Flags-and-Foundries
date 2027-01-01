@@ -5,6 +5,11 @@
     "build-prod": "webpack --config webpack.config.js --mode production",
     "dev": "webpack serve --config webpack.config.js --mode development",
     "test": "tsx test/run.ts",
+    "test:benchmark": "node scripts/test-benchmark.mjs",
+    "perf:strategy": "tsx scripts/measure-strategy.ts",
+    "prepare:sea": "tsx scripts/prepare-sea.ts",
+    "perf:routes": "tsx scripts/measure-routes.ts",
+    "perf:battle": "tsx scripts/measure-battle.ts",
     "test:ui": "node scripts/test-foundry.mjs",
     "preview": "node scripts/serve-local.cjs"
   },
@@ -28,5 +33,5 @@
   },
   "private": true,
   "license": "CPAL-1.0",
-  "version": "0.1.2"
+  "version": "0.1.3"
 }

@@ -17,6 +17,7 @@ The Initial Developer and Original Developer is Fatihilecs.
 Portions created by Fatihilecs are Copyright (c) 2027 Fatihilecs.
 All Rights Reserved.
 */
+import {profiler} from "../performance/Profiler";
 import type {GameTickPacket} from "../network/protocol/packet/game/GameTickPacket";
 import {EventHandlerRegistry} from "../event/EventHandlerRegistry";
 import {packetRegistry, doPacketValidation} from "../network/PacketManager";
@@ -93,9 +94,7 @@ class GameTicker {
 	private tick() {
 		if(this.isPaused)return;
 		if (isLocalGame) {
-			this.simulate();
-			this.registry.broadcast();
-			this.tickCount++;
+			this.step();
 			return;
 		}
 
@@ -124,9 +123,15 @@ class GameTicker {
 				}
 			}
 		}
+		this.step();
+	}
+
+	private step() {
+		const start = profiler.active ? performance.now() : 0;
 		this.simulate();
 		this.registry.broadcast();
 		this.tickCount++;
+		if (profiler.active) profiler.tick(start);
 	}
 
 	/**

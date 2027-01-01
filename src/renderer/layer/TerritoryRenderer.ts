@@ -43,8 +43,8 @@ class TerritoryRenderer extends CachedLayer {
 	private program: WebGLProgram;
 	private vao: WebGLVertexArrayObject;
 	private uniforms: WebGLUniforms<"size" | "palette_data">;
-	private palette: WebGLTexture;
-	private owners: WebGLTexture;
+	private palette?: WebGLTexture;
+	private owners?: WebGLTexture;
 	private tileBuffer: WebGLBuffer;
 	private updateBuffer: WebGLBuffer;
 
@@ -59,7 +59,7 @@ class TerritoryRenderer extends CachedLayer {
 
 	override init(context: GameGLContext): void {
 		super.init(context);
-		this.manager.tiles.length = this.manager.updates.length = 0;
+		this.manager.clear();
 		this.updatePalette(getSetting("theme"));
 		this.resizeCanvas(gameMap.width, gameMap.height, true);
 		// Write ownership and colour together. The exact IDs keep borders
@@ -95,8 +95,26 @@ class TerritoryRenderer extends CachedLayer {
 		this.palette = this.context.createTexture(256, 512, colors, {internalFormat: WebGL2RenderingContext.RGBA, format: WebGL2RenderingContext.RGBA});
 	}
 
+	protected override release() {
+		super.release();
+		if (this.palette) this.context.deleteTexture(this.palette);
+		if (this.owners) this.context.deleteTexture(this.owners);
+		delete this.palette;
+		delete this.owners;
+		this.manager.clear(true);
+		if (this.initialized) {
+			// A full map import can leave multi-megabyte stores on the VAO.
+			const gl = this.context.raw;
+			for (const buffer of [this.tileBuffer, this.updateBuffer]) {
+				gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+				gl.bufferData(gl.ARRAY_BUFFER, 0, gl.DYNAMIC_DRAW);
+			}
+		}
+	}
+
 	override render(context: GameGLContext) {
-		if (this.manager.tiles.length > 0) {
+		if (!this.palette || !this.owners) return;
+		if (this.manager.count > 0) {
 			this.context.bind(this.program, this.vao, this.framebuffer);
 			this.context.stopBlend();
 			this.context.viewport(gameMap.width, gameMap.height);
@@ -105,16 +123,15 @@ class TerritoryRenderer extends CachedLayer {
 			this.uniforms.set2i("size", gameMap.width, gameMap.height);
 			this.uniforms.set1i("palette_data", 0);
 
-			this.context.bufferData(this.tileBuffer, new Uint32Array(this.manager.tiles), WebGL2RenderingContext.DYNAMIC_DRAW);
-			this.context.bufferData(this.updateBuffer, new Uint32Array(this.manager.updates), WebGL2RenderingContext.DYNAMIC_DRAW);
+			this.context.bufferData(this.tileBuffer, this.manager.tiles, WebGL2RenderingContext.DYNAMIC_DRAW);
+			this.context.bufferData(this.updateBuffer, this.manager.updates, WebGL2RenderingContext.DYNAMIC_DRAW);
 
-			this.context.drawPoints(this.manager.tiles.length);
+			this.context.drawPoints(this.manager.count);
 
 			this.context.startBlend();
 			this.context.viewport();
 			this.context.resetFramebuffer();
-			this.manager.tiles = [];
-			this.manager.updates = [];
+			this.manager.clear();
 		}
 		super.render(context, {terrain:mapRenderer.texture,owners:this.owners,palette:this.palette});
 	}

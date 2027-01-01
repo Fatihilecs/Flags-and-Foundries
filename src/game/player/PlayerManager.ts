@@ -20,7 +20,8 @@ All Rights Reserved.
 import {botNames} from "../bot/BotNames";
 import type {Nation} from "../strategy/Match";
 import type {Player} from "./Player";
-import {BotPlayer} from "../bot/BotPlayer";
+import {strategy} from "../strategy/Strategy";
+import {BotPlayer, nationIntervals} from "../bot/BotPlayer";
 import {spawnManager} from "./SpawnManager";
 import {gameTicker} from "../GameTicker";
 
@@ -28,6 +29,13 @@ class PlayerManager {
 	private humanCount: number;
 	private players: Player[];
 	private bots: BotPlayer[];
+	private schedule: BotPlayer[][] = [];
+
+	clear() {
+		this.players = [];
+		this.bots = [];
+		this.schedule = [];
+	}
 
 	/**
 	 * Initializes the player manager with the given players.
@@ -38,6 +46,7 @@ class PlayerManager {
 	init(humans: Player[], clientId: number, maxPlayers: number, seed = 0, nations: Nation[] = []): void {
 		this.players = [];
 		this.bots = [];
+		this.schedule = [];
 
 		this.humanCount = humans.length;
 		clientPlayer = humans[clientId];
@@ -93,9 +102,19 @@ class PlayerManager {
 		return player >= this.humanCount;
 	}
 
-	//TODO: bot ticking should be done in a separate bot manager
+	// Nation AI acts at a fixed offset per ID. Keep the original player
+	// order within each tick so decisions consume exactly the same RNG.
 	tick(): void {
-		this.bots.forEach(bot => bot.isAlive() && bot.tick());
+		let due = this.bots;
+		if (strategy?.settings.nations.length) {
+			const period = nationIntervals[strategy.settings.difficulty];
+			if (this.schedule.length !== period) {
+				this.schedule = Array.from({length: period}, () => []);
+				for (const bot of this.bots) this.schedule[(period - bot.id * 7 % period) % period].push(bot);
+			}
+			due = strategy.now < 600 ? [] : this.schedule[strategy.now % period];
+		}
+		for (const bot of due) if (bot.isAlive()) bot.tick();
 		if (gameTicker.getTickCount() % 10 === 0) {
 			this.players.forEach(player => player.isAlive() && player.income());
 		}

@@ -23,6 +23,7 @@ The checked-in files are sufficient for normal play. For changes to grid geometr
 ```sh
 python3 scripts/grid.py
 npx --no-install tsx scripts/prepare-routes.ts
+npm run prepare:sea
 python3 scripts/preview-atlas.py
 ```
 
@@ -35,6 +36,10 @@ python3 scripts/preview-audio.py
 ```
 
 Audio previews are short noise beds and synthesized interface signals. They exercise playback and seeking without the release soundtrack. Encoder versions can change binary hashes. Review each changed asset and update only its corresponding SHA-256 entry in docs/preview-hashes.json. A digest is an inventory check, not a license grant.
+
+## Performance checks
+
+The [measurement guide](PERFORMANCE.md) describes the in-game test, headless workloads and regression checks. After changing the grid, water connectivity or area size, regenerate the sea cache above and verify both graphs with `npm run prepare:sea -- --check`. The check compares the full uncompressed graph against a live rebuild and leaves the fixtures untouched.
 
 ## Browser smoke test
 

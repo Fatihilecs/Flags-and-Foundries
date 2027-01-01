@@ -142,6 +142,7 @@ try {
 	({sessionId} = await send("Target.attachToTarget", {targetId, flatten: true}));
 	await send("Runtime.enable");
 	await send("Network.enable");
+	await send("Page.enable");
 	await send("Page.addScriptToEvaluateOnNewDocument", {source: 'localStorage.setItem("faf.language.v1","tr")'});
 	const audio = process.env.CHECK_AUDIO ?
 		await (await import("./audio-audit.mjs")).auditAudio({send,js,until,tap,set,viewport}) : undefined;

@@ -18,6 +18,7 @@ Portions created by Fatihilecs are Copyright (c) 2027 Fatihilecs.
 All Rights Reserved.
 */
 import {wrapsSea, seaDelta, seaX} from "../SeaGeometry";
+import {SeaSearch} from "./SeaSearch";
 import type {Node} from "./AreaCalculator";
 import {PriorityQueue} from "../../util/PriorityQueue";
 import {areaCalculator} from "./AreaCalculator";
@@ -27,6 +28,8 @@ import {clientPlayer} from "../../game/player/PlayerManager";
 import {gameMap} from "../../game/GameData";
 import {checkLineOfSight} from "../../util/VoxelRayTrace";
 import {hasTerritoryNear} from "../../game/player/ClientPlayer";
+
+const searches = new WeakMap<Node[][], SeaSearch>();
 
 /**
  * Pathfinding for boats.
@@ -41,21 +44,20 @@ import {hasTerritoryNear} from "../../game/player/ClientPlayer";
  * @returns The path as an array of cached path indices (these combine to form the path).
  */
 export function calculateBoatWaypoints(start: number, end: number): number[] {
-	const wrap = wrapsSea(gameMap);
 	const startAreaId = areaCalculator.areaIndex[start];
-	const startX = start % gameMap.width, startY = Math.floor(start / gameMap.width);
-
-	const estimate = (node:Node) => {
-		const dx = node.x-startX;
-		return Math.sqrt((wrap ? seaDelta(dx,gameMap.width) : dx)**2 + (node.y-startY)**2);
-	};
+	const graph = areaCalculator.nodeIndex;
+	let search = searches.get(graph);
+	if (!search) {
+		search = new SeaSearch(graph, gameMap.width, wrapsSea(gameMap));
+		searches.set(graph, search);
+	}
 
 	// Isolated water bodies share index zero, so verify connectivity locally.
-	let inSameArea = false;
+	let inSameArea = false, connected = false;
 	onNeighborWater(end, tile => {
-		if (areaCalculator.areaIndex[tile] === startAreaId) {
-			inSameArea = true;
-		}
+		const area = areaCalculator.areaIndex[tile];
+		if (area === startAreaId) inSameArea = true;
+		else if (search.connected(area, startAreaId)) connected = true;
 	});
 	if (inSameArea) {
 		const path = findPathInArea(start, end);
@@ -64,43 +66,27 @@ export function calculateBoatWaypoints(start: number, end: number): number[] {
 		return path;
 	}
 
-	const queue = new PriorityQueue<[Node, number, number]>((a, b) => a[1] < b[1]);
-	const costs = [];
-	const parents: { node: Node, cache: number[] }[] = [];
+	if (!connected) return [];
+	search.begin(start);
 	onNeighborWater(end, tile => {
-		const startPoints = findStartsInArea(tile);
-		for (const node of areaCalculator.nodeIndex[areaCalculator.areaIndex[tile]]) {
-			queue.push([node, startPoints[(node.x % areaCalculator.AREA_SIZE) + (node.y % areaCalculator.AREA_SIZE) * areaCalculator.AREA_SIZE] + estimate(node), startPoints[(node.x % areaCalculator.AREA_SIZE) + (node.y % areaCalculator.AREA_SIZE) * areaCalculator.AREA_SIZE]]);
-			costs[node.id] = 1;
-		}
+		const nodes = graph[areaCalculator.areaIndex[tile]];
+		if (!nodes.length) return;
+		for (const portal of search.portals(tile, nodes, areaCalculator.AREA_SIZE, findStartsInArea))
+			search.seed(portal.node, portal.distance);
 	});
-	while (!queue.isEmpty()) {
-		const [node, _, cost] = queue.pop();
-		if (node.canonicalAreaId === startAreaId) {
-			const path: number[] = [];
-			const first = node.x + node.y * gameMap.width;
-			let current = {node, cache: [...findPathInArea(start, first),first]}, last = current;
-			while (current !== undefined) {
-				appendSmoothed(path, current.cache);
-				last = current;
-				current = parents[current.node.id];
-			}
-			appendSmoothed(path, findPathInArea(last.node.x + last.node.y * gameMap.width, end));
-			path.push(end);
-			return smoothPath(path); //Smooth again for better results
-		}
-		for (const edge of node.edges) {
-			const newCost = cost + edge.cost + estimate(edge.node);
-			if (costs[edge.node.id] && costs[edge.node.id] <= newCost) {
-				continue;
-			}
-			if (!costs[edge.node.id]) queue.push([edge.node, newCost, cost + edge.cost]);
-			else queue.update(element => element[0] === edge.node, [edge.node, newCost, cost + edge.cost]);
-			costs[edge.node.id] = newCost;
-			parents[edge.node.id] = {node, cache: edge.cache};
-		}
+	const found = search.search(startAreaId);
+	if (!found) return [];
+	const path: number[] = [];
+	const first = found.x + found.y * gameMap.width;
+	appendSmoothed(path, [...findPathInArea(start, first), first]);
+	let current = found;
+	while (search.previous[current.id]) {
+		appendSmoothed(path, search.paths[current.id]);
+		current = search.previous[current.id]!;
 	}
-	return [];
+	appendSmoothed(path, findPathInArea(current.x + current.y * gameMap.width, end));
+	path.push(end);
+	return smoothPath(path);
 }
 
 /**

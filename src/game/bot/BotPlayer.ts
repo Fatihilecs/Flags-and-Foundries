@@ -24,6 +24,8 @@ import {PriorityList} from "../../util/PriorityList";
 import {territoryManager} from "../TerritoryManager";
 import {gameMap} from "../GameData";
 
+export const nationIntervals = [330, 235, 140] as const;
+
 export class BotPlayer extends Player {
 	protected readonly triggers: BotTrigger[] = [];
 	protected readonly constraints: BotConstraints[] = [];
@@ -40,11 +42,12 @@ export class BotPlayer extends Player {
 
 	tick(): void {
 		if(match?.settings.nations.length){
-			const interval=[330,235,140][match.settings.difficulty];
+			const interval=nationIntervals[match.settings.difficulty];
 			if(match.now<600||(match.now+this.id*7)%interval!==0)return;
 			const navy=match.diplomacy.trait[this.id]===4&&!match.diplomacy.fronts.has(this.id);
-			if(navy) [...this.strategy].reverse().some(s=>s.execute(this));
-			else this.strategy.some(s=>s.execute(this));
+			if (navy) {
+				for (let i = this.strategy.length - 1; i >= 0; i--) if (this.strategy[i].execute(this)) break;
+			} else this.strategy.some(s=>s.execute(this));
 			return;
 		}
 		if(match?.settings.difficulty===0&&match.now%2)return;
@@ -53,22 +56,21 @@ export class BotPlayer extends Player {
 		this.strategy.some(strategy => strategy.execute(this));
 	}
 
+	private readonly countWater = (neighbor: number) => {
+		if (territoryManager.isWater(neighbor)) this.waterTiles++;
+	};
+	private readonly removeWater = (neighbor: number) => {
+		if (territoryManager.isWater(neighbor)) this.waterTiles--;
+	};
+
 	override addTile(tile: number) {
 		super.addTile(tile);
-		gameMap.onNeighbors(tile, neighbor => {
-			if (territoryManager.isWater(neighbor)) {
-				this.waterTiles++;
-			}
-		});
+		gameMap.onNeighbors(tile, this.countWater);
 	}
 
 	override removeTile(tile: number) {
 		super.removeTile(tile);
-		gameMap.onNeighbors(tile, neighbor => {
-			if (territoryManager.isWater(neighbor)) {
-				this.waterTiles--;
-			}
-		});
+		gameMap.onNeighbors(tile, this.removeWater);
 	}
 }
 

@@ -140,14 +140,20 @@ export class AttackExecutor {
 	 * @param tile The tile that was added.
 	 */
 	handlePlayerTileAdd(tile: number) {
-		gameMap.onNeighbors(tile, neighbor => {
-			if (territoryManager.isOwner(neighbor, this.target ? this.target.id : territoryManager.OWNER_NONE)) {
-				const delay = this.queueSlot + gameMap.tileExpansionTimes[tile] * (0.025 + random.next() * 0.06) * this.speedFactor*this.delay(neighbor);
-				(this.tileQueue[Math.floor(delay)%MAX_ATTACK_SCHEDULE]??=[]).push(neighbor,delay);
-				this.scheduledTiles++;
-			}
-		});
+		// Reuse the attack's visitor for every captured tile. Preserve the
+		// left/right/up/down order since each scheduled tile consumes RNG.
+		this.expansionTime = gameMap.tileExpansionTimes[tile];
+		gameMap.onNeighbors(tile, this.scheduleNeighbor);
 	}
+
+	private expansionTime = 0;
+	private readonly scheduleNeighbor = (neighbor: number) => {
+		if (territoryManager.isOwner(neighbor, this.target ? this.target.id : territoryManager.OWNER_NONE)) {
+			const delay = this.queueSlot + this.expansionTime * (0.025 + random.next() * 0.06) * this.speedFactor * this.delay(neighbor);
+			(this.tileQueue[Math.floor(delay) % MAX_ATTACK_SCHEDULE] ??= []).push(neighbor, delay);
+			this.scheduledTiles++;
+		}
+	};
 
 	/**
 	 * Handle the addition of a tile to the target's territory.

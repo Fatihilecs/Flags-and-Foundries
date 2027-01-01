@@ -26,7 +26,7 @@ import {gameMap} from "../GameData";
 
 class AttackActionHandler {
 	private attacks: AttackExecutor[] = [];
-	private playerIndex: (AttackExecutor | null)[][] = [];
+	private playerIndex: Map<number, AttackExecutor>[] = [];
 	private unclaimedIndex: (AttackExecutor | null)[] = [];
 	private playerAttackList: AttackExecutor[][] = [];
 	private targetAttackList: AttackExecutor[][] = [];
@@ -36,7 +36,8 @@ class AttackActionHandler {
 	init(maxPlayers: number): void {
 		this.attacks = [];
 		this.unclaimedAttackList=[];
-		this.playerIndex = new Array(maxPlayers).fill(null).map(() => new Array<AttackExecutor | null>(maxPlayers).fill(null));
+		// A small subset of country pairs have an attack in flight.
+		this.playerIndex = Array.from({length: maxPlayers}, () => new Map());
 		this.playerAttackList = new Array(maxPlayers).fill(null).map(() => []);
 		this.targetAttackList = new Array(maxPlayers).fill(null).map(() => []);
 		this.unclaimedIndex = [];
@@ -95,7 +96,7 @@ class AttackActionHandler {
 	 * @private
 	 */
 	private getAttack(player: Player, target: Player): AttackExecutor | null {
-		return this.playerIndex[player.id][target.id];
+		return this.playerIndex[player.id].get(target.id) ?? null;
 	}
 
 	/**
@@ -124,7 +125,7 @@ class AttackActionHandler {
 	private addAttack(player: Player, target: Player, troops: number, borderTiles: Set<number> | null = null): void {
 		const attack = new AttackExecutor(player, target, troops, borderTiles);
 		this.attacks.push(attack);
-		this.playerIndex[player.id][target.id] = attack;
+		this.playerIndex[player.id].set(target.id, attack);
 		this.playerAttackList[player.id].push(attack);
 		this.targetAttackList[target.id].push(attack);
 	}
@@ -138,7 +139,7 @@ class AttackActionHandler {
 		this.attacks.splice(this.attacks.indexOf(attack), 1);
 		this.playerAttackList[attack.player.id].splice(this.playerAttackList[attack.player.id].indexOf(attack), 1);
 		if (attack.target) {
-			this.playerIndex[attack.player.id][attack.target.id] = null;
+			this.playerIndex[attack.player.id].delete(attack.target.id);
 			this.targetAttackList[attack.target.id].splice(this.targetAttackList[attack.target.id].indexOf(attack), 1);
 		} else {
 			this.unclaimedIndex[attack.player.id] = null;
@@ -178,6 +179,11 @@ class AttackActionHandler {
 	clear(): void {
 		this.attacks = [];
 		this.playerIndex = [];
+		this.playerAttackList = [];
+		this.targetAttackList = [];
+		this.unclaimedIndex = [];
+		this.unclaimedAttackList = [];
+		this.amountCache = new Uint8Array(0);
 	}
 }
 

@@ -29,7 +29,7 @@ module.exports = function registerMaps(source) {
   this.addDependency(filename);
   const bytes=fs.readFileSync(filename).toString("base64");
   return `mapRegistry.set("${id}",{name:"${name}",author:apiToUserAccount(${JSON.stringify(author)})});
-mapCache.set("${id}", Uint8Array.from(atob("${bytes}"), c=>c.charCodeAt(0)));`;
+bundled.set("${id}", "${bytes}");`;
  });
  return source.replace("// BUILD_MAPS_REGISTER",code.join("\n"));
 };

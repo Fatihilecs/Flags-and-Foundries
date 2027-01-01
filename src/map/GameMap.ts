@@ -17,6 +17,8 @@ The Initial Developer and Original Developer is Fatihilecs.
 Portions created by Fatihilecs are Copyright (c) 2027 Fatihilecs.
 All Rights Reserved.
 */
+import type {LoadedTiles} from "./MapTiles";
+import type {Routes} from "./PreparedMap";
 import type {TileType as TileTypeBase} from "./codec/MapCodec";
 import {PriorityQueue} from "../util/PriorityQueue";
 import {checkLineOfSight} from "../util/VoxelRayTrace";
@@ -37,17 +39,18 @@ export class GameMap {
 	readonly distanceMap: Int16Array;
 	readonly boatTargets: SafeMap<number, { tile: number, distance: number, path: number[] }[]> = new SafeMap(() => []);
 
-	constructor(id: string, width: number, height: number, tileTypes: TileTypeBase[]) {
+	constructor(id: string, width: number, height: number, tileTypes: TileTypeBase[], loaded?: LoadedTiles, routes?: Routes) {
 		this.id = id;
 		this.width = width;
 		this.height = height;
-		this.tiles = new Uint16Array(width * height);
-		this.tileExpansionCosts = new Uint8Array(width * height);
-		this.tileExpansionTimes = new Uint8Array(width * height);
-		this.areaMap = new Uint16Array(width * height);
-		this.areaSizes = [width * height];
-		this.tileInfluence = new Uint32Array(width * height);
-		this.distanceMap = new Int16Array(width * height);
+		this.tiles = loaded?.tiles ?? new Uint16Array(width * height);
+		this.tileExpansionCosts = loaded?.costs ?? new Uint8Array(width * height);
+		this.tileExpansionTimes = loaded?.times ?? new Uint8Array(width * height);
+		this.areaMap = routes?.area ?? new Uint16Array(width * height);
+		this.areaSizes = routes?.sizes ?? [width * height];
+		if (routes) for (const [tile, paths] of routes.targets) this.boatTargets.set(tile, paths);
+		this.tileInfluence = routes?.influence ?? new Uint32Array(width * height);
+		this.distanceMap = routes?.distance ?? new Int16Array(width * height);
 		this.tileTypes = tileTypes.map((type, id) => ({...type, id}));
 	}
 
@@ -114,11 +117,10 @@ export class GameMap {
 
 	onNeighbors(tile: number, closure: (tile: number) => void): void {
 		const x = tile % this.width;
-		const y = Math.floor(tile / this.width);
 		if (x > 0) closure(tile - 1);
 		if (x < this.width - 1) closure(tile + 1);
-		if (y > 0) closure(tile - this.width);
-		if (y < this.height - 1) closure(tile + this.width);
+		if (tile >= this.width) closure(tile - this.width);
+		if (tile + this.width < this.tiles.length) closure(tile + this.width);
 	}
 
 	/**

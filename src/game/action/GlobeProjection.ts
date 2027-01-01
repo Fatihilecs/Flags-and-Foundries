@@ -39,6 +39,7 @@ export class GlobeProjection {
 	private baseRadius: number;
 
 	reset(width: number, height: number, viewportWidth: number, viewportHeight: number) {
+		this.pose++;
 		this.width = width;
 		this.height = height;
 		const world = width === height * 2;
@@ -119,14 +120,55 @@ export class GlobeProjection {
 		return this.cachedPitch = Math.min(safe, this.maxPitch * Math.PI / 180 * t*t*(3-2*t));
 	}
 	get viewLatitude() { return this.latitude + this.pitch; }
-	get tilt() { return Math.sin(this.pitch); }
+	private tiltAngle = NaN;
+	private tiltValue = 0;
+	private view = NaN;
+	private cosine = 1;
+	private sine = 0;
+	get tilt() {
+		const angle = this.pitch;
+		if (angle !== this.tiltAngle) {
+			this.tiltAngle = angle;
+			this.tiltValue = Math.sin(angle);
+		}
+		return this.tiltValue;
+	}
+
+	private pose = 0;
+	private lastLon = NaN;
+	private lastLat = NaN;
+	private lastRadius = NaN;
+	private lastPitch = NaN;
+	private lastX = NaN;
+	private lastY = NaN;
+	/** A cheap camera cache key shared by terrain and object visibility. */
+	get revision() {
+		const pitch = this.pitch;
+		if (this.lastLon !== this.longitude || this.lastLat !== this.latitude || this.lastRadius !== this.radius ||
+			this.lastPitch !== pitch || this.lastX !== this.centerX || this.lastY !== this.centerY) {
+			this.lastLon = this.longitude;
+			this.lastLat = this.latitude;
+			this.lastRadius = this.radius;
+			this.lastPitch = pitch;
+			this.lastX = this.centerX;
+			this.lastY = this.centerY;
+			this.pose++;
+		}
+		return this.pose;
+	}
 
 	project(x: number, y: number, seaLevel = false) {
 		const lon = (x / this.width - 0.5) * this.spanX - this.longitude;
 		const lat = (y / this.height - 0.5) * this.spanY;
-		const c = Math.cos(this.viewLatitude), s = Math.sin(this.viewLatitude);
-		const u = Math.cos(lat) * Math.sin(lon);
-		const v = Math.sin(lat), z = Math.cos(lat) * Math.cos(lon);
+		const view = this.viewLatitude;
+		if (view !== this.view) {
+			this.view = view;
+			this.cosine = Math.cos(view);
+			this.sine = Math.sin(view);
+		}
+		const c = this.cosine, s = this.sine, latitudeCos = Math.cos(lat);
+		const u = latitudeCos * Math.sin(lon);
+		const v = Math.sin(lat), z = latitudeCos * Math.cos(lon);
 		const depth = v * s + z * c;
 		if (depth <= 0) return null;
 		const rise = seaLevel ? 0 : (this.relief?.heightAt(x, y) ?? 0) * this.reliefScale;

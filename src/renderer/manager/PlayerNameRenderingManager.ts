@@ -24,13 +24,18 @@ import {territoryManager} from "../../game/TerritoryManager";
 import {gameMap} from "../../game/GameData";
 import {playerManager} from "../../game/player/PlayerManager";
 import {borderManager} from "../../game/BorderManager";
-import {gameInitRegistry} from "../../game/Game";
+import {gameInitRegistry, gameQuitRegistry} from "../../game/Game";
 import {registerTransactionExecutor} from "../../game/transaction/TransactionExecutors";
 import {TerritoryTransaction} from "../../game/transaction/TerritoryTransaction";
 
 class PlayerNameRenderingManager {
 	playerData: PlayerNameRenderingData[] = [];
 	private nameDepth: Uint16Array;
+
+	clear() {
+		this.playerData = [];
+		this.nameDepth = new Uint16Array(0);
+	}
 
 	reset(players: Player[]) {
 		this.playerData = [];
@@ -111,6 +116,7 @@ class PlayerNameRenderingManager {
 	 * @private
 	 */
 	private recalculateFrom(tile: number, transaction: PlayerNameUpdate): void {
+		const width = gameMap.width, depth = this.nameDepth;
 		let currentOrigin = tile;
 		let isColumn = false;
 		let changed = true;
@@ -122,12 +128,12 @@ class PlayerNameRenderingManager {
 		while (true) {
 			let current = currentOrigin;
 			for (let i = 0; i < currentMax; i++) {
-				if (!this.nameDepth[current]) { // Border / unclaimed tile
+				if (!depth[current]) { // Border / unclaimed tile
 					currentMax = i;
 					break;
 				}
-				const value = Math.min(this.nameDepth[current - 1], this.nameDepth[current - gameMap.width], this.nameDepth[current - gameMap.width - 1]) + 1;
-				if (value === this.nameDepth[current]) {
+				const value = Math.min(depth[current - 1], depth[current - width], depth[current - width - 1]) + 1;
+				if (value === depth[current]) {
 					currentMax = i;
 					break;
 				}
@@ -138,9 +144,9 @@ class PlayerNameRenderingManager {
 				}
 
 				changed = true;
-				this.nameDepth[current] = value;
+				depth[current] = value;
 
-				current += isColumn ? gameMap.width : 1;
+				current += isColumn ? width : 1;
 			}
 			if (isColumn) {
 				if (!changed) break;
@@ -149,9 +155,11 @@ class PlayerNameRenderingManager {
 				isColumn = false;
 			} else {
 				isColumn = true;
-				currentOrigin += gameMap.width;
+				currentOrigin += width;
 			}
-			[currentMax, otherMax] = [otherMax, currentMax];
+			const swap = currentMax;
+			currentMax = otherMax;
+			otherMax = swap;
 		}
 
 		transaction.setNamePos(maxPos, max);
@@ -244,6 +252,7 @@ export class PlayerNameRenderingData {
 export const playerNameRenderingManager = new PlayerNameRenderingManager();
 
 gameInitRegistry.register(() => playerNameRenderingManager.reset(playerManager.getPlayers()));
+gameQuitRegistry.register(() => playerNameRenderingManager.clear());
 
 registerTransactionExecutor(TerritoryTransaction, function (this: TerritoryTransaction) {
 	if(strategy?.settings.nations.length)return;

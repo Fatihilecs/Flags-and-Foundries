@@ -17,6 +17,7 @@ The Initial Developer and Original Developer is Fatihilecs.
 Portions created by Fatihilecs are Copyright (c) 2027 Fatihilecs.
 All Rights Reserved.
 */
+import {gameQuitRegistry} from "../../game/Game";
 import type {GameGLContext} from "../GameGLContext";
 import {BaseRendererLayer} from "./BaseRendererLayer";
 import {GlobeSurface, type SurfaceLayers} from "../GlobeSurface";
@@ -27,6 +28,17 @@ let surface: GlobeSurface;
 export abstract class CachedLayer extends BaseRendererLayer {
 	texture: WebGLTexture;
 	framebuffer: WebGLFramebuffer;
+	private allocated = false;
+
+	constructor() {
+		super();
+		gameQuitRegistry.register(() => this.release());
+	}
+
+	protected release() {
+		if (this.allocated) this.context.deleteTexture(this.texture, this.framebuffer);
+		this.allocated = false;
+	}
 
 	setup(context: GameGLContext) {
 		surface ??= new GlobeSurface(context);
@@ -34,10 +46,11 @@ export abstract class CachedLayer extends BaseRendererLayer {
 
 	protected resizeCanvas(width: number, height: number, transparent: boolean = false) {
 		const gl = this.context.raw;
-		if (this.texture) this.context.deleteTexture(this.texture, this.framebuffer);
+		if (this.allocated) this.context.deleteTexture(this.texture, this.framebuffer);
 		const format = transparent ? gl.RGBA : gl.RGB;
 		this.texture = this.context.createTexture(width, height, null, {minFilter: gl.LINEAR, internalFormat: format, format});
 		this.framebuffer = this.context.createFramebuffer(this.texture);
+		this.allocated = true;
 		this.context.resetFramebuffer();
 	}
 

@@ -1,9 +1,33 @@
+/*
+The contents of this file are subject to the Common Public Attribution
+License Version 1.0 (the "License"). You may not use this file except in
+compliance with the License. You may obtain a copy of the License at
+https://opensource.org/license/CPAL-1.0 or in LICENSE.md.
+The License is based on the Mozilla Public License Version 1.1 but Sections
+14 and 15 have been added to cover use of software over a computer network
+and provide for limited attribution for the Original Developer. In addition,
+Exhibit A has been modified to be consistent with Exhibit B.
+Software distributed under the License is distributed on an "AS IS" basis,
+WITHOUT WARRANTY OF ANY KIND, either express or implied. See the License
+for the specific language governing rights and limitations under the License.
+The Original Code is the original Flags & Foundries community edition
+software and additions by Fatihilecs. Pre-existing WarFront.io code and
+other third-party portions retain their own licenses.
+The Initial Developer and Original Developer is Fatihilecs.
+Portions created by Fatihilecs are Copyright (c) 2027 Fatihilecs.
+All Rights Reserved.
+*/
 import {gameMap} from "./GameData";
 import {territoryManager} from "./TerritoryManager";
 
 class BorderManager {
 	private tileGrades: Uint8Array;
 	private borderTiles: Set<number>[];
+
+	clear() {
+		this.tileGrades = new Uint8Array(0);
+		this.borderTiles = [];
+	}
 
 	/**
 	 * Resets the border manager.
@@ -24,28 +48,30 @@ class BorderManager {
 	 */
 	transitionTiles(tiles: Set<number>, attacker: number, defender: number): BorderTransitionResult {
 		const attackerBorder = this.borderTiles[attacker] || new Set();
-		const defenderBorder = this.borderTiles[defender] || new Set();
+		const defenderBorder = this.borderTiles[defender];
 		const result: BorderTransitionResult = {territory: [], attacker: [], defender: []};
-		for (const tile of tiles) {
-			let grade = 0;
-			gameMap.onNeighbors(tile, (neighbor) => {
-				const owner = territoryManager.getOwner(neighbor);
-				if (owner === defender) {
-					//We don't need to fear handling conquered tiles here, as they should already have the attacker as owner
-					if (this.tileGrades[neighbor]-- === 4) {
-						defenderBorder.add(neighbor);
-						result.defender.push(neighbor);
-					}
-				} else if (owner === attacker) {
-					grade++;
-					if (!tiles.has(neighbor) && ++this.tileGrades[neighbor] === 4) {
-						attackerBorder.delete(neighbor);
-						result.territory.push(neighbor);
-					}
+		let grade = 0;
+		const visit = (neighbor: number) => {
+			const owner = territoryManager.getOwner(neighbor);
+			if (owner === defender) {
+				//We don't need to fear handling conquered tiles here, as they should already have the attacker as owner
+				if (this.tileGrades[neighbor]-- === 4) {
+					defenderBorder.add(neighbor);
+					result.defender.push(neighbor);
 				}
-			});
+			} else if (owner === attacker) {
+				grade++;
+				if (!tiles.has(neighbor) && ++this.tileGrades[neighbor] === 4) {
+					attackerBorder.delete(neighbor);
+					result.territory.push(neighbor);
+				}
+			}
+		};
+		for (const tile of tiles) {
+			grade = 0;
+			gameMap.onNeighbors(tile, visit);
 
-			defenderBorder.delete(tile);
+			defenderBorder?.delete(tile);
 			this.tileGrades[tile] = grade;
 			if (grade < 4) {
 				attackerBorder.add(tile);

@@ -2,9 +2,9 @@
 
 A game by [Fatihilecs Games](https://github.com/Fatihilecs)
 
-**Community edition · 0.1.2 · Real-time strategy for the browser**
+**Community edition · 0.1.3 · Real-time strategy for the browser**
 
-[Play locally](#play-locally) · [Developer guide](docs/DEVELOPMENT.md) · [Roadmap](ROADMAP.md) · [Contribution guide](CONTRIBUTING.md) · [License](LICENSE.md)
+[Play locally](#play-locally) · [Release notes](CHANGELOG.md) · [Developer guide](docs/DEVELOPMENT.md) · [Roadmap](ROADMAP.md) · [Contribution guide](CONTRIBUTING.md) · [License](LICENSE.md)
 
 ![The community title screen with the animated factory and a freight train](docs/images/menu.png)
 
@@ -28,6 +28,12 @@ npm run preview
 Open [the local client](http://127.0.0.1:8080/). The server listens on loopback. For live development run `npm run dev` instead of the last two commands. The map codec and protocol are included in this tree. No submodule setup, release credentials or external map server is required.
 
 For a first match, enter a name, choose **Play**, select Europe or World, choose a country and start. Open settings to change the interface language. English, Turkish, German and Spanish are included.
+
+## Measure performance
+
+Open **Settings → Performance test** from the main menu. The one-minute test runs a disposable World match with 500 countries. It includes fleet combat, missile strikes, a close city view and camera movement. Loading and warm-up happen before the timer starts. You can cancel at any time.
+
+The report stays in the current session. Copy the results to compare runs on the same device. The suggested FPS cap never changes your settings. See the [measurement guide](docs/PERFORMANCE.md) for metric definitions and repeatable checks.
 
 ## Two maps, two views
 

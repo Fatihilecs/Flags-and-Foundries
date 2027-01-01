@@ -21,8 +21,11 @@ import {AssertionFailedException, IllegalStateException, InvalidArgumentExceptio
 
 export class GameGLContext {
 	readonly raw: WebGL2RenderingContext;
+	readonly floatTargets: boolean;
+	private readonly values = new WeakMap<WebGLProgram, Map<string, {kind: string; args: number[]}>>();
 	calls = 0;
 	triangles = 0;
+	objects = 0;
 	terrainScale = 1;
 
 	drawInstances(first:number, vertices:number, instances:number) {
@@ -41,6 +44,8 @@ export class GameGLContext {
 
 	constructor(ctx: WebGL2RenderingContext) {
 		this.raw = ctx;
+		// Query once before the first draw, outside the zoom gesture.
+		this.floatTargets = !!ctx.getExtension("EXT_color_buffer_float");
 		this.viewWidth = ctx.canvas.width;
 		this.viewHeight = ctx.canvas.height;
 	}
@@ -73,13 +78,8 @@ export class GameGLContext {
 		this.raw.shaderSource(shader, source);
 		this.raw.compileShader(shader);
 
-		if (!this.raw.getShaderParameter(shader, this.raw.COMPILE_STATUS)) {
-			console.warn(`Could not compile ${(isVertex ? "vertex" : "fragment")} shader`);
-			console.log(source);
-			console.warn(this.raw.getShaderInfoLog(shader));
-			this.raw.deleteShader(shader);
-			return null;
-		}
+		// Issue both compiles and link before reading status. A successful
+		// link guarantees compilation, avoiding two synchronous GPU waits.
 		return shader;
 	}
 
@@ -105,12 +105,16 @@ export class GameGLContext {
 		const vertexShaderObj = vertexShader(this);
 		const fragmentShaderObj = fragmentShader(this);
 		if (!vertexShaderObj || !fragmentShaderObj) {
+			if (vertexShaderObj) this.raw.deleteShader(vertexShaderObj);
+			if (fragmentShaderObj) this.raw.deleteShader(fragmentShaderObj);
 			console.warn("Cannot create a program with missing shaders");
 			return null;
 		}
 
 		const program = this.raw.createProgram();
 		if (!program) {
+			this.raw.deleteShader(vertexShaderObj);
+			this.raw.deleteShader(fragmentShaderObj);
 			console.warn("Program creation failed (unknown reason).");
 			return null;
 		}
@@ -118,9 +122,14 @@ export class GameGLContext {
 		this.raw.attachShader(program, vertexShaderObj);
 		this.raw.attachShader(program, fragmentShaderObj);
 		this.raw.linkProgram(program);
+		this.raw.deleteShader(vertexShaderObj);
+		this.raw.deleteShader(fragmentShaderObj);
 
 		if (!this.raw.getProgramParameter(program, this.raw.LINK_STATUS)) {
-			console.warn(`Could not link program`);
+			for (const shader of [vertexShaderObj, fragmentShaderObj]) {
+				if (!this.raw.getShaderParameter(shader, this.raw.COMPILE_STATUS)) console.warn(this.raw.getShaderInfoLog(shader));
+			}
+			console.warn("Could not link program");
 			console.warn(this.raw.getProgramInfoLog(program));
 			this.raw.deleteProgram(program);
 			return null;
@@ -319,19 +328,47 @@ export class GameGLContext {
 			uniformMap.set(uniform, location);
 		}
 
-		return new Proxy({}, {
-			get: (_, prop: string) => {
-				if (!prop.startsWith("set") && !prop.startsWith("matrix")) return undefined;
-				return (...args: unknown[]) => {
-					const uniform = args[0] as T;
-					if (!uniformMap.has(uniform)) throw new InvalidArgumentException(`Unknown uniform ${uniform}`);
+		// Uniforms belong to a program, so switching the active program does
+		// not invalidate scalar values. Array and matrix inputs can be mutated
+		// in place and must always be uploaded.
+		let cache = this.values.get(program);
+		if (!cache) this.values.set(program, cache = new Map());
+		const methods = Object.create(null) as Record<string, (uniform: T, ...args: unknown[]) => void>;
+		const gl = this.raw as unknown as Record<string, (...args: unknown[]) => void>;
+		return new Proxy(methods, {
+			get: (table, prop: string) => {
+				if (typeof prop !== "string" || (!prop.startsWith("set") && !prop.startsWith("matrix"))) return undefined;
+				if (table[prop]) return table[prop];
+				const name = prop.replace("set", "uniform").replace("matrix", "uniformMatrix");
+				if (!(name in gl)) throw new AssertionFailedException("Unknown uniform function " + name);
+				const scalar = !prop.endsWith("v");
+				return table[prop] = (uniform: T, ...args: unknown[]) => {
 					const location = uniformMap.get(uniform);
-					const propName = prop.replace("set", "uniform").replace("matrix", "uniformMatrix");
-					if (!(propName in this.raw)) throw new AssertionFailedException(`Unknown uniform function ${propName}`);
-					(this.raw as unknown as Record<string, (...args: unknown[]) => void>)[propName](location, ...args.slice(1));
+					if (!location) throw new InvalidArgumentException("Unknown uniform " + uniform);
+					if (scalar) {
+						const old = cache.get(uniform);
+						if (old?.kind === prop && old.args[0] === args[0] && old.args[1] === args[1] &&
+							old.args[2] === args[2] && old.args[3] === args[3]) return;
+						if (old) {
+							old.kind = prop;
+							old.args = args as number[];
+						} else cache.set(uniform, {kind: prop, args: args as number[]});
+					} else cache.delete(uniform);
+					gl[name](location, ...args);
 				};
 			}
 		}) as WebGLUniforms<T>;
+	}
+
+	/** Bound a fullscreen pass to the disc's conservative pixel extent.
+	 * No clipping is needed when the disc already covers the viewport. */
+	clipDisc(width: number, height: number, radius: number) {
+		const x = Math.max(0, Math.floor(width / 2 - radius - 2));
+		const y = Math.max(0, Math.floor(height / 2 - radius - 2));
+		if (!x && !y) return false;
+		this.raw.enable(this.raw.SCISSOR_TEST);
+		this.raw.scissor(x, y, width - 2 * x, height - 2 * y);
+		return true;
 	}
 
 	/**

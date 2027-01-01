@@ -17,6 +17,7 @@ The Initial Developer and Original Developer is Fatihilecs.
 Portions created by Fatihilecs are Copyright (c) 2027 Fatihilecs.
 All Rights Reserved.
 */
+import {startTerrainWorker as start} from "../map/TerrainThread";
 import type {GameMap} from "../map/GameMap";
 import type {Strategy} from "../game/strategy/Strategy";
 import {weatherNoise} from "./Relief";
@@ -24,11 +25,6 @@ import {planLanes,SeaLane} from "./SeaLanes";
 
 let noise:Uint8Array | undefined;
 let worker:Worker | undefined;
-function start() {
-	try {
-		return new Worker(new URL("./TerrainWorker.ts",import.meta.url),{name:"terrain"});
-	} catch { return undefined; }
-}
 export function stopTerrainTasks() {
 	worker?.terminate();
 	worker = undefined;

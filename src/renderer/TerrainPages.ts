@@ -45,8 +45,9 @@ export class TerrainPages {
 	private readonly ready = new Map<number,ImageBitmap>();
 
 	private wanted: number[] = [];
-	private camera = "";
+	private camera = -1;
 	private dirty = false;
+	revision = 0;
 	private allocated = false;
 
 	constructor(private readonly ctx: GameGLContext, private readonly root: string, private readonly width: number, height: number) {
@@ -118,8 +119,9 @@ export class TerrainPages {
 		const gl = this.ctx.raw;
 		gl.activeTexture(gl.TEXTURE5);
 		gl.bindTexture(gl.TEXTURE_2D_ARRAY,this.pages);
-		const key = [map.longitude,map.latitude,map.pitch,map.radius,map.centerX,map.centerY].join("/");
-		if (key !== this.camera) {
+		const key = map.revision;
+		const moving = key !== this.camera;
+		if (moving) {
 			this.camera = key;
 			this.wanted = nearbyPages(map);
 			for (const [page,controller] of this.pending) {
@@ -140,7 +142,7 @@ export class TerrainPages {
 			if (this.entries[page*2] || this.pending.has(page) || this.missing.has(page)) continue;
 			const image = this.ready.get(page);
 			if (image) {
-				if (uploaded >= 2) continue;
+				if (uploaded >= (moving ? 1 : 2)) continue;
 				this.upload(page,image,now);
 				uploaded++;
 			} else if (this.pending.size + this.ready.size < 3) this.request(page);
@@ -156,6 +158,7 @@ export class TerrainPages {
 			const cols = this.width/pageSpan;
 			gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,cols,this.entries.length/(cols*2),gl.RG,gl.UNSIGNED_BYTE,this.entries);
 			this.dirty = false;
+			this.revision++;
 		}
 	}
 

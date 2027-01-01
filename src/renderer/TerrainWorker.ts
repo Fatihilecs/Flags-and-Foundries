@@ -17,6 +17,7 @@ The Initial Developer and Original Developer is Fatihilecs.
 Portions created by Fatihilecs are Copyright (c) 2027 Fatihilecs.
 All Rights Reserved.
 */
+import {unpackTiles} from "../map/MapTiles";
 import {dockDirections} from "../game/strategy/Coast";
 import {planLanes} from "./SeaLanes";
 import {weatherNoise} from "./Relief";
@@ -26,6 +27,9 @@ self.onmessage = ({data}) => {
 	if (data === "noise") {
 		const noise = weatherNoise();
 		worker.postMessage({noise},[noise.buffer]);
+	} else if (data.encoded) {
+		const result = unpackTiles(data.encoded);
+		worker.postMessage(result, [result.tiles.buffer, result.costs.buffer, result.times.buffer]);
 	} else {
 		const lanes = planLanes(data);
 		const docks = dockDirections(data.distanceMap,data.width,data.wrap);

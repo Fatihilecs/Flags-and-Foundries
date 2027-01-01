@@ -19,6 +19,7 @@ All Rights Reserved.
 */
 import {tr} from "../../i18n/Locale";
 import {dockAt} from "./Coast";
+import {RangeGrid} from "./RangeGrid";
 import {Supply} from "./Supply";
 import {Land,type Spine} from "./Land";
 import {Diplomacy, type Command} from "./Diplomacy";
@@ -133,8 +134,11 @@ export class Strategy {
 	private factories = new Set<Site>();
 	private batteries = new Set<Site>();
 	private byOwner: Set<Site>[];
-	private routeCache = new Map<number, Map<number, number[]>>();
-	private routeCount = 0;
+	private readonly routeCache = new Map<number, number[]>();
+	private readonly patrols: RangeGrid<Ship>;
+	private readonly convoys: RangeGrid<Boat>;
+	private readonly cargo: RangeGrid<Delivery>;
+	private readonly targets: RangeGrid<Missile>;
 
 	private cursor = 0;
 	private touched = new Set<number>();
@@ -153,6 +157,13 @@ export class Strategy {
 		readonly settings:Match={...defaults,banned:[],nations:[]},
 	) {
 		this.seed = seed;
+		const width = world.width, height = world.owners.length / width, wrap = !!world.wrapSea;
+		this.patrols = new RangeGrid(width, height, r.radar, wrap, ship => ship.tile);
+		this.convoys = new RangeGrid(width, height, r.radar, wrap, boat => this.at(boat.getX(), boat.getY()));
+		this.cargo = new RangeGrid(width, height, r.radar, wrap, trade => this.position(trade));
+		// MIRV defense requires the impact site to be within groupRange.
+		this.targets = new RangeGrid(width, height, Math.max(r.track, r.groupRange), false,
+			m => m.kind === "mirv" ? m.to : this.flight(m));
 		this.land=new Land(world.owners,world.width,!!world.wrapSea);
 		this.diplomacy=new Diplomacy(this,seed);
 		this.byOwner = world.players.map(() => new Set());
@@ -212,7 +223,11 @@ export class Strategy {
 	}
 	price(player: number, action: Action, source = 0) {
 		if (action in weapons) return weapons[action as Weapon].price;
-		if (action === "ship") return tier(r.ships, this.fleet.filter((f) => f.owner === player).length);
+		if (action === "ship") {
+			let count = 0;
+			for (const ship of this.fleet) if (ship.owner === player) count++;
+			return tier(r.ships, count);
+		}
 		const kind = action === "upgrade" ? this.sites.get(source)?.kind : (action as Kind);
 		return kind && kind in buildings ? tier(buildings[kind].price, this.levels(player, kind, true)) : 0;
 	}
@@ -368,13 +383,13 @@ export class Strategy {
 		if(this.settings.siege)this.supply.changed(tile,old,owner);
 		if(owner<65534)this.changed.add(owner);
 		if(old<65534)this.changed.add(old);
-		if (owner < neutral - 1 && this.fallout.delete(tile)) {
+		if (this.fallout.size && owner < neutral - 1 && this.fallout.delete(tile)) {
 			const key = this.block(tile),
 				block = this.falloutBlocks.get(key);
 			block?.delete(tile);
 			if (!block?.size) this.falloutBlocks.delete(key);
 		}
-		if (this.tracks.has(tile)) this.touched.add(tile);
+		if (this.tracks.size && this.tracks.has(tile)) this.touched.add(tile);
 		const s = this.sites.get(tile);
 		if (!s || s.owner === owner) return;
 		if (owner >= neutral - 1) {
@@ -457,16 +472,16 @@ export class Strategy {
 	// the hierarchical boat path only gave us a few long segments.
 	waterPath(a: number, b: number) {
 		if (a === b) return [a];
-		const cached = this.routeCache.get(a)?.get(b);
+		const key = a * this.world.owners.length + b;
+		const cached = this.routeCache.get(key);
 		if (cached) return cached;
-		if (this.routeCount >= 640) {
-			this.routeCache.clear();
-			this.routeCount = 0;
+		// Expire one route at a time to avoid a burst of cold searches.
+		if (this.routeCache.size >= 640) {
+			const oldest = this.routeCache.keys().next();
+			if (!oldest.done) this.routeCache.delete(oldest.value);
 		}
-		if (!this.routeCache.has(a)) this.routeCache.set(a, new Map());
-		this.routeCount++;
 		const path = this.world.route(a, b);
-		this.routeCache.get(a)?.set(b, path);
+		this.routeCache.set(key, path);
 		return path;
 	}
 	private railPath(a: Site, b: Site) {
@@ -545,11 +560,16 @@ export class Strategy {
 		const t = Math.min(1,unit.index-i);
 		return {x:this.x(a)+.5+dx*t, y:this.y(a)+.5+dy*t, dx, dy};
 	}
-	position(unit: {index: number; path: number[]; from?: Site}) {
-		const i = Math.min(unit.path.length - 1, Math.floor(unit.index));
+	position(unit: {index: number; path: number[]; from?: Site}, offset = 0) {
+		const i = Math.min(unit.path.length - 1, Math.floor(unit.index + offset));
 		return unit.from?.kind === "factory" && unit.from.tile !== unit.path[0]
 			? unit.path[unit.path.length - 1 - i]
 			: unit.path[i];
+	}
+	private advanceAll(items: Delivery[], train: boolean) {
+		let live = 0;
+		for (let i = 0; i < items.length; i++) if (this.advance(items[i], train)) items[live++] = items[i];
+		items.length = live;
 	}
 	private advance(d: Delivery, train: boolean) {
 		if(!train&&!d.loot&&this.diplomacy.blocked(d.owner,d.recipient))return false;
@@ -601,7 +621,7 @@ export class Strategy {
 		}
 		for (const s of this.ports) if ((this.now + s.tile) % r.tps === 0) this.trade(s);
 		if(this.settings.banned.includes("train"))this.trains.length=0;
-		if (this.trains.length) this.trains = this.trains.filter((d) => this.advance(d, true));
+		this.advanceAll(this.trains, true);
 	}
 	// Air defense, missile flight and impact
 	private launch(s: Site, kind: Weapon, target: number) {
@@ -678,14 +698,19 @@ export class Strategy {
 			this.missiles.push({...m, from: m.to, to: t, head: true, start: this.now, end: this.now + r.splitTicks});
 	}
 	private defend() {
+		this.targets.reset();
 		for (const s of this.batteries) {
-			const groups = new Map<number, Missile[]>();
-			for (const m of this.missiles) {
-				if (m.owner === s.owner || m.end <= this.now || this.available(s) < 0) continue;
+			if (this.available(s) < 0) continue;
+			let groups: Map<number, Missile[]> | undefined;
+			const candidates = this.batteries.size < 4 ? this.missiles : this.targets.near(this.missiles, s.tile);
+			for (const m of candidates) {
+				if (m.owner === s.owner || m.end <= this.now) continue;
+				if (this.available(s) < 0) break;
 				const tile = this.flight(m),
 					d = this.dist(tile, s.tile);
 				if (m.kind === "mirv") {
 					if (!m.head || d > r.groupTrack || this.dist(s.tile, m.to) > r.groupRange) continue;
+					groups ??= new Map();
 					if (!groups.has(m.group)) groups.set(m.group, []);
 					groups.get(m.group)?.push(m);
 					continue;
@@ -694,7 +719,7 @@ export class Strategy {
 				if (this.world.owners[m.to] === s.owner) this.warn(s.owner, m.kind, m.end, m.to);
 				if (d <= r.intercept) this.intercept(s, [m]);
 			}
-			for (const group of groups.values()) if (this.available(s) >= 0) this.intercept(s, group);
+			if (groups) for (const group of groups.values()) if (this.available(s) >= 0) this.intercept(s, group);
 		}
 	}
 	private attempted = new WeakMap<Site, Set<number>>();
@@ -802,17 +827,19 @@ export class Strategy {
 			d.owner = f.owner;
 			d.recipient = f.owner;
 			d.loot = true;
+			this.cargo.reset();
 			this.notice(f.owner, tr("Ganimet limana dönüyor"));
 			return true;
 		}
 		return false;
 	}
 	private engage(f: Ship) {
-		const enemy = (owner: number, tile: number) => owner !== f.owner && !this.diplomacy.allied(f.owner,owner) && this.seaDistance(f.tile, tile) <= r.radar;
+		const enemy = (owner: number, tile: number) => owner !== f.owner && this.seaDistance(f.tile, tile) <= r.radar && !this.diplomacy.allied(f.owner,owner);
 		let fired = false;
 		let sunk: Boat | undefined;
 		// A convoy gets one warning window and one damage interval across all guns.
-		for (const b of this.world.boats()) {
+		const boats = this.world.boats();
+		for (const b of this.fleet.length < 16 ? boats : this.convoys.near(boats, f.tile)) {
 			const t = this.at(b.getX(), b.getY());
 			const owner = b.getPlayer().id;
 			if (!enemy(owner, t)) continue;
@@ -839,10 +866,13 @@ export class Strategy {
 			}
 			fired = true;
 		}
-		if (sunk) this.world.sink(sunk);
+		if (sunk) {
+			this.world.sink(sunk);
+			this.convoys.reset();
+		}
 		if (fired) return true;
 		if (f.next > this.now) return false;
-		for (const target of this.fleet)
+		for (const target of this.patrols.near(this.fleet, f.tile))
 			if (target.hp > 0 && enemy(target.owner, target.tile)) {
 				this.diplomacy.hostile(f.owner,target.owner);
 				target.hp -= r.minDamage + Math.floor(this.roll() * (r.maxDamage - r.minDamage + 1));
@@ -852,13 +882,17 @@ export class Strategy {
 				return true;
 			}
 		if (this.levels(f.owner, "port"))
-			for (const trade of this.trades) {
+			for (const trade of this.fleet.length < 16 ? this.trades : this.cargo.near(this.trades, f.tile)) {
 				if (trade.recipient !== f.owner && !this.diplomacy.allied(f.owner,trade.recipient) && enemy(trade.owner, this.position(trade)) && this.raid(f, trade)) return true;
 			}
 		return false;
 	}
 	private naval() {
-		for (const f of this.fleet) {
+		this.patrols.reset();
+		this.convoys.reset();
+		this.cargo.reset();
+		for (let i = 0; i < this.fleet.length; i++) {
+			const f = this.fleet[i];
 			if (f.hp <= 0 || !this.world.players[f.owner].isAlive()) {
 				f.hp = 0;
 				continue;
@@ -866,7 +900,9 @@ export class Strategy {
 			if (this.now % r.tps === 0 && this.levels(f.owner, "port")) f.hp = Math.min(r.health, f.hp + r.healing);
 			if (f.index < f.path.length - 1) {
 				f.index += r.shipSpeed;
-				f.tile = this.position(f);
+				const tile = this.position(f);
+				this.patrols.move(i, f.tile, tile);
+				f.tile = tile;
 			} else if ((this.now + f.id) % r.tps === 0) {
 				const angle = this.roll() * Math.PI * 2;
 				const radius = r.patrol * Math.sqrt(this.roll());
@@ -888,11 +924,17 @@ export class Strategy {
 			}
 			if ((this.now + f.id) % 4 === 0 && this.engage(f)) f.next = this.now + r.reloadGun;
 		}
-		for (const [b,c] of this.contacts)
-			if (this.now - c.seen >= 4 || !this.world.boats().includes(b)) this.contacts.delete(b);
+		if (this.contacts.size) {
+			const boats = this.world.boats();
+			const active = this.contacts.size > 32 && boats.length > 64 ? new Set(boats) : undefined;
+			for (const [b,c] of this.contacts)
+				if (this.now - c.seen >= 4 || !(active ? active.has(b) : boats.includes(b))) this.contacts.delete(b);
+		}
 		while (this.shots.length && this.now - this.shots[0].start > r.tps) this.shots.shift();
-		if (this.fleet.length) this.fleet = this.fleet.filter((f) => f.hp > 0);
-		if (this.trades.length) this.trades = this.trades.filter((d) => this.advance(d, false));
+		let live = 0;
+		for (const f of this.fleet) if (f.hp > 0) this.fleet[live++] = f;
+		this.fleet.length = live;
+		this.advanceAll(this.trades, false);
 	}
 }
 export let strategy: Strategy | undefined;

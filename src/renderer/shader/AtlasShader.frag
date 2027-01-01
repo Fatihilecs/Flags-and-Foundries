@@ -57,6 +57,8 @@ uniform int mode;
 uniform int borderStyle;
 uniform highp sampler2D cachedUV;
 uniform highp sampler2D cachedDepth;
+uniform highp sampler2D cachedSurface;
+in float waterMotion;
 uniform vec4 camera;
 uniform vec2 relief;
 in vec2 sourceUV;
@@ -332,137 +334,153 @@ void main() {
     float day = max(0.,dot(n,sun));
     float slope = clamp(dot(face.z < 0. ? -face : face,sun)-dot(n,sun),-.6,.6);
     float detail = smoothstep(2.35,5.4,zoom);
-    vec4 surface = texture(baseMap,uv);
-    if (detail > 0.) surface = pageAt(surface,cells/80.,ivec2(dimensions/80.),0,detail);
-    vec2 relative = cells-vec2(1200.,160.);
-    vec2 edge = min(relative,vec2(480.,240.)-relative);
-    float extra = hasRegion > 0 ? smoothstep(0.,4.,min(edge.x,edge.y))*smoothstep(10.,22.,zoom) : 0.;
-    if (extra > 0.) surface = pageAt(surface,relative/20.,ivec2(24,12),16,extra);
-    vec3 colour = surface.rgb;
-    float sea = smoothstep(.047,.12,colour.b-colour.r) * (1.-smoothstep(.4,.61,colour.r));
-    if (zoom < 1.5 && display.y < .5) {
-        if (sea > 0.) colour = ocean(colour,cells,n,sea,day);
-        colour = political(colour,cells,0.)*(.76+.35*day);
-        float edge = 1.-clamp(n.z,0.,1.);
-        outColor = vec4(mapInk(mix(colour,vec3(.38,.74,.96),edge*edge*edge*.55),sea),1.);
-        return;
-    }
-    vec2 st = cells/122.;
-    vec2 weather = texture(noiseMap,st).rg;
-    vec2 fine = texture(noiseMap,st*5.7).rg;
-    float fleck = texture(noiseMap,st*19.9).g - .5;
-    float rock = textureLod(elevation,uv,0.).r;
-    if (extra > 0.) rock = mix(rock,textureLod(regional,relative/vec2(480.,240.),0.).r,extra);
-    float grain = (fine.y-.5)*.07 + fleck*.085;
-    colour *= 1.+detail*(1.-sea)*(slope*.14+grain*(.55+rock));
-
-    // Persistent sub-grid materials. RGBA encodes crags, individual tree
-    // crowns, roof blocks and field boundaries, respectively. Keep them fixed
-    // in map coordinates so surfaces stay still under camera movements.
-    // Use a consistent ground footprint on both the regional and world maps.
-    float groundScale = dimensions.x == dimensions.y ? 1. : 3.85;
-    float close = smoothstep(5.,19.,zoom)*(1.-extra*.45);
-    float near = smoothstep(9.,35.,zoom/groundScale);
-    if (zoom > 6.) {
-        vec2 uvDetail = cells / 20.;
-        vec4 micro = texture(material,uvDetail)-.5;
-        vec4 fineDetail = texture(material,uvDetail*3.125)-.5;
-        vec2 size = vec2(textureSize(urban,0));
-        float town = textureLod(urban,groundScale == 1. ? uv : cells/size,0.).r;
-        if (extra > 0.) {
-            float local = textureLod(urban,(relative*4.+vec2(0.,1280.))/size,0.).r;
-            town = mix(town,local,extra);
-        }
-        town = smoothstep(.26,.91,town);
-        float woods = smoothstep(.005,.075,colour.g-colour.r+.024)*(1.-smoothstep(.34,.57,colour.g));
-        float peaks = smoothstep(.25,.62,rock+.15*(weather.g-.5));
-        vec2 weight = vec2(.27+.84*peaks,woods*(1.-peaks));
-        vec2 granular = micro.rg + fineDetail.rg*(.55+.42*near);
-        float emboss = dot(granular,weight);
-        float strength = close*(1.-sea);
-        colour *= 1.+strength*(1.-town)*(.84*emboss+.17*fleck);
-        float openLand = (1.-town)*(1.-woods)*(1.-peaks);
-        float fields = smoothstep(.19,.41,colour.g)*(1.-smoothstep(.53,.73,colour.r));
-        float pattern = groundScale == 1. ? micro.a : fineDetail.a;
-        colour += strength*openLand*fields*pattern*vec3(.20,.142,.074);
-        // Rotate the street grid away from world axes. Fine roofs and
-        // courtyard shadows remain stationary throughout a zoom or pan.
-        vec2 blocks = mat2(.940,.341,-.341,.940) * (uvDetail*groundScale);
-        vec2 gradX = dFdx(blocks);
-        vec2 gradY = dFdy(blocks);
-        if (town > .001) {
-            float roofs = textureGrad(material,blocks,gradX,gradY).b-.5;
-            float shade = textureGrad(material,blocks*2.3,gradX*2.3,gradY*2.3).b-.5;
-            vec3 townColour = mix(colour,vec3(.54,.485,.427),.27);
-            townColour *= 1.+(1.04+.30*near)*roofs+.39*shade;
-            colour = mix(colour,townColour,town*(1.-sea)*smoothstep(6.,22.,zoom));
-        }
-    }
-
-    // Sample the sunward ridge and both valley walls in map space.
     float tactical = smoothstep(5.,18.,zoom);
-    if (tactical > 0. && sea < .98) {
-        vec2 stepUV = vec2(1.6,2.1)/dimensions;
-        float ridge = textureLod(elevation,uv-stepUV,0.).r;
-        float back = textureLod(elevation,uv+stepUV,0.).r;
-        float crest = textureLod(elevation,uv-stepUV*3.,0.).r;
-        if (extra > 0.) {
-            vec2 extent = vec2(480.,240.);
-            vec2 offset = stepUV*dimensions;
-            ridge = mix(ridge,textureLod(regional,(relative-offset)/extent,0.).r,extra);
-            back = mix(back,textureLod(regional,(relative+offset)/extent,0.).r,extra);
-            crest = mix(crest,textureLod(regional,(relative-3.*offset)/extent,0.).r,extra);
+    vec3 colour;
+    float sea;
+    vec4 stored = vec4(0.,0.,0.,-1.);
+    if (mode == 6 && waterMotion == 0.) stored = texelFetch(cachedSurface,ivec2(gl_FragCoord.xy),0);
+    if (stored.a >= 0.) {
+        colour = stored.rgb;
+        sea = stored.a;
+    } else {
+        vec4 surface = texture(baseMap,uv);
+        if (detail > 0.) surface = pageAt(surface,cells/80.,ivec2(dimensions/80.),0,detail);
+        vec2 relative = cells-vec2(1200.,160.);
+        vec2 edge = min(relative,vec2(480.,240.)-relative);
+        float extra = hasRegion > 0 ? smoothstep(0.,4.,min(edge.x,edge.y))*smoothstep(10.,22.,zoom) : 0.;
+        if (extra > 0.) surface = pageAt(surface,relative/20.,ivec2(24,12),16,extra);
+        colour = surface.rgb;
+        sea = smoothstep(.047,.12,colour.b-colour.r) * (1.-smoothstep(.4,.61,colour.r));
+        if (zoom < 1.5 && display.y < .5) {
+            if (sea > 0.) colour = ocean(colour,cells,n,sea,day);
+            colour = political(colour,cells,0.)*(.76+.35*day);
+            float edge = 1.-clamp(n.z,0.,1.);
+            outColor = vec4(mapInk(mix(colour,vec3(.38,.74,.96),edge*edge*edge*.55),sea),1.);
+            return;
         }
-        float shade = smoothstep(.01,.15,max(ridge-rock,.46*(crest-rock)));
-        float cavity = smoothstep(.0,.09,.5*(ridge+back)-rock);
-        float sunlit = smoothstep(.015,.15,rock-ridge);
-        vec3 direct = vec3(1.0,.88,.69)*(.23*sunlit+.18*slope);
-        vec3 occlusion = vec3(.31,.25,.16)*shade + .18*cavity;
-        colour *= 1.+tactical*(1.-sea)*(direct-occlusion);
-    }
+        float groundScale = dimensions.x == dimensions.y ? 1. : 3.85;
+        float near = smoothstep(9.,35.,zoom/groundScale);
+        if (sea < 1. && (detail > 0. || display.y > .5)) {
+            vec2 st = cells/122.;
+            vec2 weather = texture(noiseMap,st).rg;
+            vec2 fine = texture(noiseMap,st*5.7).rg;
+            float fleck = texture(noiseMap,st*19.9).g - .5;
+            float rock = textureLod(elevation,uv,0.).r;
+            if (extra > 0.) rock = mix(rock,textureLod(regional,relative/vec2(480.,240.),0.).r,extra);
+            float grain = (fine.y-.5)*.07 + fleck*.085;
+            colour *= 1.+detail*(1.-sea)*(slope*.14+grain*(.55+rock));
 
-    // Local winter treatment. The regional latitude is approximated from
-    // the equal-area projection rather than from the camera's orientation.
-    if (display.y > .5) {
-        float lat = abs(uv.y-.5)*180.;
-        if (dimensions.x == dimensions.y) {
-            vec2 v = (cells-vec2(640.,712.25))/vec2(1747.,-1835.);
-            float c = 1.-dot(v,v)*.5;
-            lat = degrees(asin(.76604444*c + .64278761*v.y*sqrt(.5+.5*c)));
+            // Persistent sub-grid materials. RGBA encodes crags, individual tree
+            // crowns, roof blocks and field boundaries, respectively. Keep them fixed
+            // in map coordinates so surfaces stay still under camera movements.
+            // Use a consistent ground footprint on both the regional and world maps.
+            float close = smoothstep(5.,19.,zoom)*(1.-extra*.45);
+            if (zoom > 6.) {
+                vec2 uvDetail = cells / 20.;
+                vec4 micro = texture(material,uvDetail)-.5;
+                vec4 fineDetail = texture(material,uvDetail*3.125)-.5;
+                vec2 size = vec2(textureSize(urban,0));
+                float town = textureLod(urban,groundScale == 1. ? uv : cells/size,0.).r;
+                if (extra > 0.) {
+                    float local = textureLod(urban,(relative*4.+vec2(0.,1280.))/size,0.).r;
+                    town = mix(town,local,extra);
+                }
+                town = smoothstep(.26,.91,town);
+                float woods = smoothstep(.005,.075,colour.g-colour.r+.024)*(1.-smoothstep(.34,.57,colour.g));
+                float peaks = smoothstep(.25,.62,rock+.15*(weather.g-.5));
+                vec2 weight = vec2(.27+.84*peaks,woods*(1.-peaks));
+                vec2 granular = micro.rg + fineDetail.rg*(.55+.42*near);
+                float emboss = dot(granular,weight);
+                float strength = close*(1.-sea);
+                colour *= 1.+strength*(1.-town)*(.84*emboss+.17*fleck);
+                float openLand = (1.-town)*(1.-woods)*(1.-peaks);
+                float fields = smoothstep(.19,.41,colour.g)*(1.-smoothstep(.53,.73,colour.r));
+                float pattern = groundScale == 1. ? micro.a : fineDetail.a;
+                colour += strength*openLand*fields*pattern*vec3(.20,.142,.074);
+                // Rotate the street grid away from world axes. Fine roofs and
+                // courtyard shadows remain stationary throughout a zoom or pan.
+                vec2 blocks = mat2(.940,.341,-.341,.940) * (uvDetail*groundScale);
+                vec2 gradX = dFdx(blocks);
+                vec2 gradY = dFdy(blocks);
+                if (town > .001) {
+                    float roofs = textureGrad(material,blocks,gradX,gradY).b-.5;
+                    float shade = textureGrad(material,blocks*2.3,gradX*2.3,gradY*2.3).b-.5;
+                    vec3 townColour = mix(colour,vec3(.54,.485,.427),.27);
+                    townColour *= 1.+(1.04+.30*near)*roofs+.39*shade;
+                    colour = mix(colour,townColour,town*(1.-sea)*smoothstep(6.,22.,zoom));
+                }
+            }
+
+            // Sample the sunward ridge and both valley walls in map space.
+            if (tactical > 0. && sea < .98) {
+                vec2 stepUV = vec2(1.6,2.1)/dimensions;
+                float ridge = textureLod(elevation,uv-stepUV,0.).r;
+                float back = textureLod(elevation,uv+stepUV,0.).r;
+                float crest = textureLod(elevation,uv-stepUV*3.,0.).r;
+                if (extra > 0.) {
+                    vec2 extent = vec2(480.,240.);
+                    vec2 offset = stepUV*dimensions;
+                    ridge = mix(ridge,textureLod(regional,(relative-offset)/extent,0.).r,extra);
+                    back = mix(back,textureLod(regional,(relative+offset)/extent,0.).r,extra);
+                    crest = mix(crest,textureLod(regional,(relative-3.*offset)/extent,0.).r,extra);
+                }
+                float shade = smoothstep(.01,.15,max(ridge-rock,.46*(crest-rock)));
+                float cavity = smoothstep(.0,.09,.5*(ridge+back)-rock);
+                float sunlit = smoothstep(.015,.15,rock-ridge);
+                vec3 direct = vec3(1.0,.88,.69)*(.23*sunlit+.18*slope);
+                vec3 occlusion = vec3(.31,.25,.16)*shade + .18*cavity;
+                colour *= 1.+tactical*(1.-sea)*(direct-occlusion);
+            }
+
+            // Local winter treatment. The regional latitude is approximated from
+            // the equal-area projection rather than from the camera's orientation.
+            if (display.y > .5) {
+                float lat = abs(uv.y-.5)*180.;
+                if (dimensions.x == dimensions.y) {
+                    vec2 v = (cells-vec2(640.,712.25))/vec2(1747.,-1835.);
+                    float c = 1.-dot(v,v)*.5;
+                    lat = degrees(asin(.76604444*c + .64278761*v.y*sqrt(.5+.5*c)));
+                }
+                float winter = lat + rock*rock*58. + (weather.r-.5)*9. + (fine.g-.5)*4.5;
+                float cover = smoothstep(39.,46.5,winter) * (1.-sea);
+                float tone = dot(colour,vec3(.3,.55,.15));
+                float frostLight = .21 + .92*tone + .17*smoothstep(.2,.6,tone) + grain*1.05;
+                frostLight = min(.98,frostLight-.56*max(0.,frostLight-.84));
+                vec3 frost = mix(vec3(.62,.70,.83),vec3(.97,.96,1.),smoothstep(.22,.90,frostLight))*frostLight;
+                colour = mix(colour,frost,cover*(.97-.61*(1.-smoothstep(.13,.27,tone))));
+                // Sparse wind-blown flakes fade with the snow cover and zoom.
+                if (cover > .03 && detail > .0 && seconds > .0) {
+                    vec2 air = gl_FragCoord.xy/(62.*display.z)+vec2(.21,-.59)*seconds;
+                    vec2 grid = floor(air);
+                    vec3 p = fract(grid.xyx*vec3(.1031,.1030,.0973));
+                    p += dot(p,p.yzx+33.33);
+                    vec3 rnd = fract((p.xxy+p.yxx)*p.zyx);
+                    vec2 flake = fract(air)-.16-.68*rnd.xy;
+                    flake.x += .083*sin(seconds*1.5+rnd.z*32.);
+                    float snow = 1.-smoothstep(.002,.017+rnd.z*.038,length(flake));
+                    colour = mix(colour,vec3(.95,.96,1.),snow*cover*detail*.52);
+                }
+            }
         }
-        float winter = lat + rock*rock*58. + (weather.r-.5)*9. + (fine.g-.5)*4.5;
-        float cover = smoothstep(39.,46.5,winter) * (1.-sea);
-        float tone = dot(colour,vec3(.3,.55,.15));
-        float frostLight = .21 + .92*tone + .17*smoothstep(.2,.6,tone) + grain*1.05;
-        frostLight = min(.98,frostLight-.56*max(0.,frostLight-.84));
-        vec3 frost = mix(vec3(.62,.70,.83),vec3(.97,.96,1.),smoothstep(.22,.90,frostLight))*frostLight;
-        colour = mix(colour,frost,cover*(.97-.61*(1.-smoothstep(.13,.27,tone))));
-        // Sparse wind-blown flakes fade with the snow cover and zoom.
-        if (cover > .03 && detail > .0 && seconds > .0) {
-            vec2 air = gl_FragCoord.xy/(62.*display.z)+vec2(.21,-.59)*seconds;
-            vec2 grid = floor(air);
-            vec3 p = fract(grid.xyx*vec3(.1031,.1030,.0973));
-            p += dot(p,p.yzx+33.33);
-            vec3 rnd = fract((p.xxy+p.yxx)*p.zyx);
-            vec2 flake = fract(air)-.16-.68*rnd.xy;
-            flake.x += .083*sin(seconds*1.5+rnd.z*32.);
-            float snow = 1.-smoothstep(.002,.017+rnd.z*.038,length(flake));
-            colour = mix(colour,vec3(.95,.96,1.),snow*cover*detail*.52);
+        // Lossless linework is shaded after snow, before ownership and frontiers.
+        // The first ramp widens the dark verge a little beyond the bright surface.
+        float road = 1.-surface.a;
+        if (road > .012) {
+            float visibility = smoothstep(2.8,7.5,zoom);
+            float verge = smoothstep(.03+.13*near,.31+.14*near,road);
+            float lane = smoothstep(.31+.11*near,.68+.04*near,road);
+            vec3 gravel = mix(vec3(.77,.68,.54),vec3(.49,.48,.48),display.y);
+            // Road crossings continue over narrow rivers and straits. The source
+            // excludes ferry routes, so deep water stays free of drawn lanes.
+            gravel = mix(gravel,vec3(.87,.83,.73),sea);
+            colour *= 1.-verge*visibility*(.32+.21*sea);
+            colour = mix(colour,gravel,lane*visibility*(.53+.26*sea));
         }
     }
-    // Lossless linework is shaded after snow, before ownership and frontiers.
-    // The first ramp widens the dark verge a little beyond the bright surface.
-    float road = 1.-surface.a;
-    if (road > .012) {
-        float visibility = smoothstep(2.8,7.5,zoom);
-        float verge = smoothstep(.03+.13*near,.31+.14*near,road);
-        float lane = smoothstep(.31+.11*near,.68+.04*near,road);
-        vec3 gravel = mix(vec3(.77,.68,.54),vec3(.49,.48,.48),display.y);
-        // Road crossings continue over narrow rivers and straits. The source
-        // excludes ferry routes, so deep water stays free of drawn lanes.
-        gravel = mix(gravel,vec3(.87,.83,.73),sea);
-        colour *= 1.-verge*visibility*(.32+.21*sea);
-        colour = mix(colour,gravel,lane*visibility*(.53+.26*sea));
+    if (mode == 5) {
+        // Never freeze animated geometry, including mixed shoreline triangles.
+        outColor = vec4(colour,waterMotion > 0. ? -1. : sea);
+        return;
     }
     if (sea > 0.) colour = ocean(colour,cells,n,sea,day);
     float haze = smoothstep(.0,.5,-position.y/900.);

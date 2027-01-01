@@ -32,6 +32,7 @@ import {graphics} from "../Graphics";
 import type {SeaLane} from "../SeaLanes";
 import {buildShip} from "../ShipModel";
 
+import {visibleSites} from "../VisibleSites";
 import {buildSite} from "../BuildingModel";
 import {buildings, type Kind} from "../../game/strategy/Balance";
 import {strategy} from "../../game/strategy/Strategy";
@@ -66,7 +67,10 @@ class BoatRenderer extends BaseRendererLayer {
 			for (const name of attributes) gl.vertexAttribDivisor(gl.getAttribLocation(this.program,name),1);
 			return {array,buffer,count:data.length/4,instances:new Float32Array(16*8),used:0,building:index>=3};
 		}));
-		gameQuitRegistry.register(stopTerrainTasks);
+		gameQuitRegistry.register(() => {
+			stopTerrainTasks();
+			this.lanes = [];
+		});
 		this.uniforms = this.loadUniforms(context);
 	}
 
@@ -142,13 +146,13 @@ class BoatRenderer extends BaseRendererLayer {
 		for (const b of boatManager.getBoats())
 			draw(b.getX(), b.getY(), b.getNextX() - b.getX(), b.getNextY() - b.getY(), 2, b.getPlayer().id);
 		if (g && z >= 4) {
-			for (const site of g.sites.values()) {
+			for (const site of visibleSites(g, globe)) {
 				const progress = site.level
 					? 1 + Math.min(4, site.level - 1) * 0.07
 					: Math.max(0.1, 1 - (site.finish - g.now) / buildings[site.kind].time);
 				draw(g.x(site.tile) + 0.5, g.y(site.tile) + 0.5, 0, 0, 3 + kinds.indexOf(site.kind), site.owner, progress);
 			}
-			for (const ship of [...g.fleet, ...g.trades]) {
+			for (const batch of [g.fleet, g.trades]) for (const ship of batch) {
 				const {x, y, dx, dy} = g.sailing(ship);
 				draw(x, y, dx, dy, "hp" in ship ? 0 : 1, ship.owner);
 			}
@@ -156,6 +160,7 @@ class BoatRenderer extends BaseRendererLayer {
 		for (const model of this.models) {
 			if (!model.used) continue;
 			const count = model.used/16;
+			context.objects += count;
 			context.bind(this.program,model.array);
 			gl.bindBuffer(gl.ARRAY_BUFFER,model.buffer);
 			gl.bufferData(gl.ARRAY_BUFFER,model.instances,gl.STREAM_DRAW,0,model.used);

@@ -49,7 +49,8 @@ export function placeName(name: string) {
 export class CityIndex {
 	private readonly buckets: number[][] = [];
 	private readonly names: string[];
-	private camera = "";
+	private camera: number | string = -1;
+	private view?: GlobeProjection;
 	private candidates: Place[] = [];
 
 	constructor(private readonly places: Place[], width: number) {
@@ -73,8 +74,9 @@ export class CityIndex {
 	}
 
 	visible(map: GlobeProjection) {
-		const camera = [map.longitude,map.latitude,map.radius,map.pitch,map.centerX,map.centerY].join("/");
-		if(camera === this.camera) return this.candidates;
+		const camera = map.revision ?? [map.longitude,map.latitude,map.radius,map.pitch,map.centerX,map.centerY].join("/");
+		if (this.view === map && camera === this.camera) return this.candidates;
+		this.view = map;
 		this.camera = camera;
 		const threshold = map.zoom * (map.width === map.height ? 1 : .42);
 		const level = threshold > 12 ? 0 : threshold > 7 ? 1 : threshold > 4 ? 2 : threshold > 2.4 ? 3 : threshold > 1.8 ? 4 : 5;

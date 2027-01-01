@@ -24,6 +24,7 @@ import {Strategy,setStrategy,strategy} from "./strategy/Strategy";
 import {actions} from "./strategy/Balance";
 import {boatManager} from "./boat/BoatManager";
 import {TerritoryTransaction} from "./transaction/TerritoryTransaction";
+import {areaCalculator} from "../map/area/AreaCalculator";
 import {calculateSeaRoute} from "../map/area/BoatPathfinding";
 import {StrategyPacket} from "../network/protocol/packet/game/StrategyPacket";
 import {validatePacket,packetRegistry} from "../network/PacketManager";
@@ -160,6 +161,12 @@ export function quitGame() {
 	setStrategy();
 	gamePauseRegistry.broadcast();
 	resetGameData();
+	attackActionHandler.clear();
+	spawnManager.clear();
+	borderManager.clear();
+	areaCalculator.clear();
+	playerManager.clear();
+	territoryManager.tileOwners = new Uint16Array(0);
 }
 
 /**

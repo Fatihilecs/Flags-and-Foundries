@@ -17,12 +17,13 @@ The Initial Developer and Original Developer is Fatihilecs.
 Portions created by Fatihilecs are Copyright (c) 2027 Fatihilecs.
 All Rights Reserved.
 */
+import {visibleSites} from "./VisibleSites";
 import {tr,language} from "../i18n/Locale";
 import type {LabelBox} from "./CityLabels";
 import type {GlobeProjection} from "../game/action/GlobeProjection";
 import type {Strategy} from "../game/strategy/Strategy";
 
-const sites = new WeakMap<Strategy, {key: string; boxes: LabelBox[]}>();
+const sites = new WeakMap<Strategy, {revision: number; pose: number | string; map: GlobeProjection; boxes: LabelBox[]}>();
 const empty: LabelBox[] = [];
 
 // Both name renderers and the city layer use the same projected footprints.
@@ -30,24 +31,23 @@ const empty: LabelBox[] = [];
 export function siteBoxes(g: Strategy | undefined, map: GlobeProjection): LabelBox[] {
 	const z = map.zoom;
 	if (!g?.sites.size || z < 1.5) return empty;
-	const key = [
-		g.siteRevision, map.longitude, map.latitude, map.radius, map.pitch, map.centerX, map.centerY,
-	].join("/");
+	// Some lightweight map previews expose only projection parameters.
+	const pose = map.revision ?? [map.longitude, map.latitude, map.radius, map.pitch, map.centerX, map.centerY].join("/");
 	const previous = sites.get(g);
-	if (previous?.key === key) return previous.boxes;
+	if (previous?.map === map && previous.pose === pose && previous.revision === g.siteRevision) return previous.boxes;
 	const boxes: LabelBox[] = [];
 	const scale = Math.min(24, Math.max(4.5, 1.8 + 0.39 * z));
 	const icon = 9 + z * 2.8;
 	const half = z < 4 ? icon / 2 : 5 * scale;
 	const above = z < 4 ? icon * 0.72 : 9 * scale;
 	const below = z < 4 ? icon * 0.3 + z * 1.3 + 5 : 5 * scale;
-	for (const {tile} of g.sites.values()) {
+	for (const {tile} of visibleSites(g, map)) {
 		const p = map.project(g.x(tile) + 0.5, g.y(tile) + 0.5);
 		if (!p || p.x < -half || p.y < -below || p.x > map.centerX * 2 + half || p.y > map.centerY * 2 + above)
 			continue;
 		boxes.push([p.x - half, p.y - above, p.x + half, p.y + below]);
 	}
-	sites.set(g, {key, boxes});
+	sites.set(g, {map, pose, revision: g.siteRevision, boxes});
 	return boxes;
 }
 

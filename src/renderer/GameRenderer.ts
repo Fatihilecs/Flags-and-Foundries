@@ -17,6 +17,8 @@ The Initial Developer and Original Developer is Fatihilecs.
 Portions created by Fatihilecs are Copyright (c) 2027 Fatihilecs.
 All Rights Reserved.
 */
+import {caps} from "../performance/FrameStats";
+import {profiler} from "../performance/Profiler";
 import {FrameMeter} from "./FrameMeter";
 import {graphics} from "./Graphics";
 import type {RendererLayer} from "./layer/RendererLayer";
@@ -60,7 +62,15 @@ export class GameRenderer {
 
 
 		document.body.appendChild(this.canvas);
-		gameQuitRegistry.register(() => { cancelAnimationFrame(this.frame); this.frame = 0; this.meter.hide(); this.clock = new FrameClock(); });
+		gameQuitRegistry.register(() => {
+			cancelAnimationFrame(this.frame);
+			this.frame = this.presented = 0;
+			this.meter.hide();
+			profiler.reset();
+			this.clock = new FrameClock();
+			this.resolution.reset();
+			this.lastResolution = -1;
+		});
 		mapTransformHandler.move.register(() => this.resolution.move());
 	}
 
@@ -99,10 +109,12 @@ export class GameRenderer {
 	 */
 	overlay: (()=>void) | undefined;
 	private frame = 0;
+	private presented = 0;
+	get renderedFrames() { return this.presented; }
 	private clock = new FrameClock();
 	private lastResolution=-1;
 	private readonly doRenderTick = (now:number) => {
-		const limit = [0,30,45,60][graphics.fps];
+		const limit = caps[graphics.fps];
 		if (!this.clock.due(now,limit)) {
 			this.frame = requestAnimationFrame(this.doRenderTick);
 			return;
@@ -114,12 +126,17 @@ export class GameRenderer {
 		const gesture = interactionManager.touchPoints.size > 1 || interactionManager.drag.has();
 		if (this.resolution.frame(now,gesture,limit) && !graphics.resolution) this.resizeBuffer();
 		this.context.terrainScale = graphics.resolution ? 1 : this.resolution.terrainScale;
-		this.context.calls = this.context.triangles = 0;
+		this.context.calls = this.context.triangles = this.context.objects = 0;
+		const measure = profiler.recording || (graphics.meter === 2 && !document.hidden);
+		if (measure) profiler.begin(this.context, now);
+		else if (profiler.active) profiler.reset();
 		this.overlay?.();
 		this.layers.forEach(layer => {
 			layer.render(this.context);
 		});
-		if (graphics.meter) this.meter.sample(now,this.context,graphics.meter===2);
+		this.presented++;
+		if (measure) profiler.end(this.context, now);
+		if (graphics.meter && !profiler.recording) this.meter.sample(now,this.context,graphics.meter===2);
 		else this.meter.hide();
 		this.frame = requestAnimationFrame(this.doRenderTick);
 	}

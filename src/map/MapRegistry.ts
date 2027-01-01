@@ -19,18 +19,50 @@ All Rights Reserved.
 */
 import type {APIMapInformation, MapVersion} from "../network/api/MapRegistryRoutes";
 import {apiToUserAccount, type UserAccount} from "../network/protocol/util/ProtocolUtils";
-import {applyPreparedMap, preparedMap} from "./PreparedMap";
-import {decodeMap} from "./codec/MapCodec";
+import {readRoutes, preparedMap} from "./PreparedMap";
+import {areaSpan, installSea, seaPath} from "./PreparedSea";
+import {unpackTiles, type LoadedTiles} from "./MapTiles";
+import {startTerrainWorker} from "./TerrainThread";
 import {GameMap} from "./GameMap";
 import {downloadMap, getMapVersion} from "../network/api/MapRegistryRoutes";
 import {IllegalStateException} from "../util/Exceptions";
 
 const mapRegistry: Map<string, EncodedMapData> = new Map();
 const mapCache: Map<string, Uint8Array> = new Map();
+const bundled = new Map<string, string>();
+
+function unpack(data: string) {
+	const raw = atob(data);
+	const bytes = new Uint8Array(raw.length);
+	for (let i = 0; i < bytes.length; i++) bytes[i] = raw.charCodeAt(i);
+	return bytes;
+}
 
 /** Share the bundled map data with the local simulation runner. */
 export function cacheMapVersion(id:string,bytes:Uint8Array) {
 	mapCache.set(id,bytes);
+}
+
+// Load the terrain and navigation data concurrently. A blocked worker
+// (e.g. an older WebView) falls back to the same decoder on this thread.
+async function loadTiles(encoded: Uint8Array) {
+	const worker = startTerrainWorker();
+	if (!worker) return unpackTiles(encoded);
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	try {
+		return await new Promise<LoadedTiles>((resolve, reject) => {
+			timer = setTimeout(reject, 15000);
+			worker.onmessage = e => resolve(e.data);
+			worker.onmessageerror = reject;
+			worker.onerror = e => { e.preventDefault(); reject(); };
+			worker.postMessage({encoded});
+		});
+	} catch {
+		return unpackTiles(encoded);
+	} finally {
+		clearTimeout(timer);
+		worker.terminate();
+	}
 }
 
 type EncodedMapData = {
@@ -47,28 +79,26 @@ type MapInformation = Omit<APIMapInformation, "author"> & { author: UserAccount 
  */
 export async function mapFromId(id: string): Promise<GameMap> {
 	if (!mapCache.has(id)) {
-		mapCache.set(id, await downloadMap({id}).await(200));
+		const encoded = bundled.get(id);
+		mapCache.set(id, encoded ? unpack(encoded) : await downloadMap({id}).await(200));
+		bundled.delete(id);
 	}
 	const data = mapCache.get(id);
 	if (!data) throw new IllegalStateException("Invalid map cache");
-	const ready = preparedMap(id);
-	const decoded = decodeMap(data);
-	const map = new GameMap(id, decoded.width, decoded.height, decoded.types);
-	for (let i = 0; i < decoded.tiles.length; i++) {
-		map.setTileId(i, decoded.tiles[i]);
-	}
-	const prepared = await ready;
+	const [decoded, prepared, sea] = await Promise.all([
+		loadTiles(data), preparedMap(id), preparedMap(id, seaPath(id))
+	]);
 	if (prepared) {
 		try {
-			applyPreparedMap(map, prepared);
+			const routes = readRoutes(decoded.tiles.length, prepared);
+			const map = new GameMap(id, decoded.width, decoded.height, decoded.types, decoded, routes);
+			if (sea) installSea(map, data, sea, areaSpan);
 			return map;
 		} catch {
-			map.areaSizes.length = 1;
-			map.areaMap.fill(0);
-			map.tileInfluence.fill(0);
-			map.boatTargets.clear();
+			// Regenerate missing or incompatible navigation data below.
 		}
 	}
+	const map = new GameMap(id, decoded.width, decoded.height, decoded.types, decoded);
 	map.calculateAreaMap();
 	map.calculateDistanceMap();
 	return map;

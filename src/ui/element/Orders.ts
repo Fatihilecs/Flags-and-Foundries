@@ -492,7 +492,7 @@ export function initOrders() {
 	let drawn = false,
 		lastTick = -1,
 		lastSelection: Selection | undefined,
-		lastCamera = "";
+		lastCamera = -1;
 	function render() {
 		if (!strategy || !context) return;
 		const g = strategy;
@@ -512,15 +512,7 @@ export function initOrders() {
 		);
 		if (active) {
 			const camera = mapNavigationHandler.globe;
-			const key = [
-				innerWidth,
-				innerHeight,
-				camera.longitude,
-				camera.latitude,
-				camera.radius,
-				camera.pitch,
-				selection?.invalid,
-			].join(",");
+			const key = camera.revision * 2 + Number(!!selection?.invalid);
 			if (key !== lastCamera || selection !== lastSelection || lastTick !== g.now || !drawn) {
 				drawStrategy(context, g, clientPlayer.id, selection);
 				lastCamera = key;
@@ -544,7 +536,7 @@ export function initOrders() {
 		dispatch.hidden = true;
 		recall.remove();
 		recallId = -1;
-		lastCamera = "";
+		lastCamera = -1;
 		lastSelection = undefined;
 		context?.clearRect(0, 0, canvas.width, canvas.height);
 	}

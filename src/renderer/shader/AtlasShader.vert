@@ -39,6 +39,7 @@ uniform vec2 viewport;
 out vec2 sourceUV;
 out vec3 sphere;
 out vec3 sourcePosition;
+out float waterMotion;
 
 float heightAt(vec2 cell) {
     if (any(lessThanEqual(cell,vec2(0.))) || any(greaterThanEqual(cell,dimensions))) return 0.;
@@ -53,6 +54,7 @@ float heightAt(vec2 cell) {
 }
 
 void main() {
+    waterMotion = 0.;
     if (mode == 4) {
         vec2 p = vec2(gl_VertexID == 1 ? 3. : -1.,gl_VertexID == 2 ? 3. : -1.);
         gl_Position = vec4(p,0.,1.);
@@ -78,6 +80,7 @@ void main() {
         ivec2 t = ivec2(cell-.5);
         if (texelFetch(owners,t,0).r == 65534u && texelFetch(owners,t+ivec2(1,0),0).r == 65534u &&
             texelFetch(owners,t+ivec2(0,1),0).r == 65534u && texelFetch(owners,t+ivec2(1),0).r == 65534u) {
+            waterMotion = 1.;
             float swell = sin(dot(cell,vec2(.19634954,.62))-seconds*1.17);
             swell += .48*sin(dot(cell,vec2(-.49087385,.94))-seconds*1.53);
             swell += .22*sin(dot(cell,vec2(.83448555,1.6))-seconds*2.17);

@@ -39,6 +39,8 @@ export class GlobeSurface {
 	private readonly sky;
 	private readonly skyArray;
 	private readonly skyUniforms;
+	private backdrop?: {texture: WebGLTexture; buffer: WebGLFramebuffer; width: number; height: number; palette: number; radius: number};
+	private lastSky = -1;
 	private readonly clouds;
 	private readonly cloudArray;
 	private composite?: {program: WebGLProgram, array: WebGLVertexArrayObject, sampler:WebGLUniformLocation|null};
@@ -52,7 +54,7 @@ export class GlobeSurface {
 	private readonly elements;
 	private readonly pickBuffer;
 	private readonly map = mapNavigationHandler.globe;
-	private mesh: Relief;
+	private mesh?: Relief;
 	private atlas: AtlasSurface | null = null;
 	private source?: typeof gameMap;
 	private layers: SurfaceLayers;
@@ -94,9 +96,13 @@ export class GlobeSurface {
 			this.atlas?.dispose();
 			this.atlas = null;
 			delete this.source;
+			delete this.mesh;
 			delete this.map.relief;
 			if (this.weather) context.deleteTexture(this.weather.texture,this.weather.framebuffer);
 			delete this.weather;
+			if (this.backdrop) context.deleteTexture(this.backdrop.texture, this.backdrop.buffer);
+			delete this.backdrop;
+			this.lastSky = -1;
 		});
 	}
 
@@ -124,7 +130,7 @@ export class GlobeSurface {
 				}
 			}
 			map.relief = {
-				heightAt: (x,y) => this.atlas?.grid?.heightAt(x,y,map.zoom,ctx.terrainScale) ?? this.mesh.heightAt(x,y),
+				heightAt: (x,y) => this.atlas?.grid?.heightAt(x,y,map.zoom,ctx.terrainScale) ?? this.mesh?.heightAt(x,y) ?? 0,
 				pick: (x,y) => this.pick(x,y)
 			};
 		}
@@ -134,16 +140,13 @@ export class GlobeSurface {
 		}
 		this.layers = layers;
 		this.territory = texture;
-		const [r,g,b] = oceanBase[Number(mapDetails.print) + 2*Number(mapDetails.night)];
+		const palette = Number(mapDetails.print) + 2 * Number(mapDetails.night);
+		const [r,g,b] = oceanBase[palette];
 		if (map.radius > Math.hypot(map.centerX,map.centerY)+64) {
 			gl.clearColor(r,g,b,1);
 			gl.clear(gl.COLOR_BUFFER_BIT);
 		} else {
-			ctx.bind(this.sky,this.skyArray);
-			this.skyUniforms.set4f("oceanBase",r,g,b,1);
-			this.skyUniforms.set1f("radius",map.radius*ctx.density);
-			this.skyUniforms.set2f("viewport",gl.canvas.width,gl.canvas.height);
-			ctx.drawTriangles(2);
+			this.drawSky(palette);
 		}
 		this.drawMesh(0,texture);
 
@@ -176,7 +179,9 @@ export class GlobeSurface {
 		u.set2f("viewport",width,height);
 		u.set1f("seconds",this.seconds);
 		u.set1f("opacity",[0,.42,.78,1][graphics.clouds] * fade * (1-map.tilt/.15));
+		const clipped = ctx.clipDisc(width, height, map.radius * width / ctx.viewWidth + 10);
 		ctx.drawTriangles(2);
+		if (clipped) gl.disable(gl.SCISSOR_TEST);
 		if (reduced && this.weather) {
 			ctx.resetFramebuffer();
 			ctx.viewport();
@@ -192,6 +197,42 @@ export class GlobeSurface {
 			gl.uniform1i(sampler,0);
 			ctx.drawTriangles(2);
 		}
+	}
+
+	/** Stars and atmosphere depend on radius, palette and viewport only.
+	 * The globe can rotate while the background remains unchanged. */
+	private drawSky(palette: number) {
+		const ctx = this.context, gl = ctx.raw, {width, height} = gl.canvas;
+		const radius = this.map.radius * ctx.density;
+		const previous = this.backdrop;
+		if (previous && previous.radius === radius && previous.palette === palette &&
+			previous.width === width && previous.height === height) {
+			gl.bindFramebuffer(gl.READ_FRAMEBUFFER, previous.buffer);
+			gl.blitFramebuffer(0,0,width,height,0,0,width,height,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+			gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+			return;
+		}
+		const [r,g,b] = oceanBase[palette];
+		ctx.bind(this.sky, this.skyArray);
+		this.skyUniforms.set4f("oceanBase", r, g, b, 1);
+		this.skyUniforms.set1f("radius", radius);
+		this.skyUniforms.set2f("viewport", width, height);
+		ctx.drawTriangles(2);
+		const settled = this.lastSky === radius;
+		this.lastSky = radius;
+		if (!settled || width * height > 1048576) return;
+		if (!previous || width !== previous.width || height !== previous.height) {
+			if (previous) ctx.deleteTexture(previous.texture, previous.buffer);
+			const texture = ctx.createTexture(width, height, null, {format: gl.RGBA, internalFormat: gl.RGBA8});
+			const buffer = ctx.createFramebuffer(texture);
+			ctx.resetFramebuffer();
+			this.backdrop = {texture, buffer, width, height, palette, radius};
+		} else {
+			previous.palette = palette;
+			previous.radius = radius;
+			ctx.bindTexture(previous.texture, 0);
+		}
+		gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, width, height);
 	}
 
 	private drawMesh(mode: number, texture: WebGLTexture, x = 0, y = 0) {
@@ -219,7 +260,7 @@ export class GlobeSurface {
 		u.set2f("oceanStyle",[0,.5,1,1.5][graphics.waves],[0,.5,1,1.4][graphics.sun]);
 		gl.enable(gl.DEPTH_TEST);
 		gl.clear(gl.DEPTH_BUFFER_BIT);
-		this.mesh.visible(map,x,y,pick ? 1 : ctx.viewWidth,pick ? 1 : ctx.viewHeight, (start,count) => {
+		this.mesh?.visible(map,x,y,pick ? 1 : ctx.viewWidth,pick ? 1 : ctx.viewHeight, (start,count) => {
 			ctx.calls++;
 			ctx.triangles += count/3;
 			gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,start * Uint32Array.BYTES_PER_ELEMENT);

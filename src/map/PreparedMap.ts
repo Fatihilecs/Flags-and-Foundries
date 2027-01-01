@@ -24,25 +24,37 @@ export function preparedPath(id: string) {
 	return "/atlas/" + id + ".routes-v1.bin";
 }
 
-export function applyPreparedMap(map: GameMap, data: Uint8Array) {
-	const n = map.tiles.length;
+/** The decompressor gives each game its own buffer. Use aligned views
+ * over it so a World load does not allocate and copy another 25 MiB. */
+export function readRoutes(n: number, data: Uint8Array) {
+	if (data.length <= n * 8) throw new Error("Missing route data");
 	const {sizes, targets} = JSON.parse(new TextDecoder().decode(data.subarray(n * 8))) as {
 		sizes: number[], targets: [number, {tile: number, distance: number, path: number[]}[]][]
 	};
-	if (sizes[0] !== n) throw new Error("Unexpected map dimensions");
-	map.areaMap.set(new Uint16Array(data.buffer, data.byteOffset, n));
-	map.distanceMap.set(new Int16Array(data.buffer, data.byteOffset + n * 2, n));
-	map.tileInfluence.set(new Uint32Array(data.buffer, data.byteOffset + n * 4, n));
+	if (sizes[0] !== n || !Array.isArray(targets) || !targets.every(t => Array.isArray(t) && Array.isArray(t[1])))
+		throw new Error("Unexpected map dimensions");
+	return {sizes, targets,
+		area: new Uint16Array(data.buffer, data.byteOffset, n),
+		distance: new Int16Array(data.buffer, data.byteOffset + n * 2, n),
+		influence: new Uint32Array(data.buffer, data.byteOffset + n * 4, n)};
+}
+export type Routes = ReturnType<typeof readRoutes>;
+
+export function applyPreparedMap(map: GameMap, data: Uint8Array) {
+	const {sizes, targets, area, distance, influence} = readRoutes(map.tiles.length, data);
+	map.areaMap.set(area);
+	map.distanceMap.set(distance);
+	map.tileInfluence.set(influence);
 	map.areaSizes.length = 0;
 	for (const size of sizes) map.areaSizes.push(size);
 	for (const [tile, routes] of targets) map.boatTargets.set(tile, routes);
 }
 
-export async function preparedMap(id: string) {
+export async function preparedMap(id: string, path = preparedPath(id)) {
 	if (typeof window === "undefined" || typeof DecompressionStream === "undefined" ||
 		(id !== "N858Os" && id !== "zBgFOr")) return;
 	try {
-		const response = await fetch(preparedPath(id));
+		const response = await fetch(path);
 		if (!response.ok || !response.body) return;
 		const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
 		return new Uint8Array(await new Response(stream).arrayBuffer());

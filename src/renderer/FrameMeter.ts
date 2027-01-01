@@ -17,6 +17,7 @@ The Initial Developer and Original Developer is Fatihilecs.
 Portions created by Fatihilecs are Copyright (c) 2027 Fatihilecs.
 All Rights Reserved.
 */
+import {profiler} from "../performance/Profiler";
 import {tr, locale} from "../i18n/Locale";
 import type {GameGLContext} from "./GameGLContext";
 
@@ -29,7 +30,7 @@ export class FrameMeter {
 	private triangles = 0;
 
 	hide() {
-		if (this.panel) this.panel.hidden = true;
+		if (this.panel && !this.panel.hidden) this.panel.hidden = true;
 		this.start = -1;
 	}
 
@@ -55,6 +56,15 @@ export class FrameMeter {
 		this.panel.textContent = (1000/ms).toFixed(1)+" FPS · "+ms.toFixed(1)+" ms" +
 			(detail ? "\n"+width+"×"+height+" · "+Math.round(this.calls/this.frames)+tr(" çizim\n")+
 				Math.round(this.triangles/this.frames).toLocaleString(locale)+tr(" üçgen/kare") : "");
+		if (detail) {
+			const recent = profiler.recent();
+			const metric = (value: number | null, unit = " ms") => value === null ? "—" : value.toFixed(1) + unit;
+			const trend = recent.graph.map(f => "▁▂▃▄▅▆▇█"[Math.min(7, Math.floor(f / 8))]).join("");
+			this.panel.textContent += "\n" + tr("En yavaş %1") + " " + recent.stats.low.toFixed(1) + " · " + trend +
+				"\nCPU " + metric(recent.cpu) + " · GPU " + metric(recent.gpu) +
+				"\n" + tr("Simülasyon") + " " + metric(recent.simulation) + " · JS " + metric(recent.heap, " MiB") +
+				"\n" + ctx.objects + " " + tr("3B nesne");
+		}
 		this.panel.hidden = false;
 		this.start = now;
 		this.frames = this.calls = this.triangles = 0;

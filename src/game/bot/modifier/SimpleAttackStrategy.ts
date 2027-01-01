@@ -51,13 +51,17 @@ export class SimpleAttackStrategy implements BotStrategy {
 	getTarget(player: BotPlayer): number | null {
 		//TODO: Neighbor logic should probably be done using tile updates instead of every tick
 		let targets: number[] = [];
+		const neutral = territoryManager.OWNER_NONE;
+		const preferNeutral = !strategy?.settings.nations.length && gameMode.canAttack(player.id, neutral);
+		let found = false;
+		const inspect = (neighbor: number) => {
+			const owner = territoryManager.getOwner(neighbor);
+			if (owner === neutral && preferNeutral) found = true;
+			else if (owner !== player.id && !targets.includes(owner)) targets.push(owner);
+		};
 		for (const border of borderManager.getBorderTiles(player.id)) {
-			gameMap.onNeighbors(border, neighbor => {
-				const owner = territoryManager.getOwner(neighbor);
-				if (owner !== player.id && !targets.includes(owner)) {
-					targets.push(owner);
-				}
-			});
+			gameMap.onNeighbors(border, inspect);
+			if (found) return neutral;
 		}
 		targets = targets.filter(target => gameMode.canAttack(player.id, target));
 		if (targets.length < 1) {

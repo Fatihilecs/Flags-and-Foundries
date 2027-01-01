@@ -960,3 +960,88 @@ body:has(.side-panel:not([hidden])) #frameMeter {
 		margin-block: 4px;
 	}
 }
+
+/* Local performance test. Keep the map interactive only after exiting. */
+#preferencesList #benchmark {
+	color: var(--type);
+	border-bottom: 2px solid currentColor;
+	font-weight: 700;
+}
+#benchmark::after { content: "↗"; color: var(--accent); font-size: 1.2em; }
+#benchmark[hidden] { display: none; }
+#benchmarkRun {
+	position: fixed;
+	inset: 0;
+	margin: 0;
+	width: 100vw;
+	height: 100dvh;
+	max-width: none;
+	max-height: none;
+	border: none;
+	padding: 0;
+	background: transparent;
+	color: var(--type);
+	touch-action: none;
+	font: 600 14px Barlow, sans-serif;
+	font-variant-numeric: tabular-nums;
+}
+#benchmarkRun::backdrop { background: transparent; }
+#benchmarkRun > div {
+	position: absolute;
+	top: calc(var(--pin) + var(--head) + 8px);
+	left: 50%;
+	transform: translateX(-50%);
+	width: min(452px, 78vw);
+	background: var(--sheet);
+	display: grid;
+	grid-template-columns: 1fr auto auto;
+	align-items: center;
+	gap: 0 12px;
+	box-shadow: 0 3px 8px #0002;
+	border-top: 2px solid var(--type);
+}
+#benchmarkRun b { padding: 5px 0 5px 12px; }
+.benchStop { min-height: 38px; background: var(--ink); color: var(--paper); padding: 0 12px; font: inherit; }
+#benchmarkRun progress { grid-column: 1 / -1; border: 0; width: 100%; height: 4px; accent-color: var(--sun); }
+#benchmarkRun progress::-webkit-progress-bar { background: var(--faint); }
+#benchmarkRun progress::-webkit-progress-value { background: var(--sun); }
+#modal:has(#benchmarkReport) { width: min(614px, 94vw); max-height: 92dvh; }
+#benchmarkReport { font: 500 15px/1.32 Barlow, sans-serif; font-variant-numeric: tabular-nums; }
+#benchmarkReport p { font-size: 14px; margin: 10px 0; color: var(--muted); }
+#benchmarkReport .benchCaption { margin: 4px 0 10px; }
+#benchmarkReport .benchHint { color: var(--type); font-weight: 600; border-left: 3px solid var(--sun); padding-left: 9px; }
+.benchMain,.benchDetails,.benchActions { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+.benchMain { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.benchMain > div { display: flex; flex-direction: column; justify-content: space-between; }
+.benchMain span,.benchAxis,.benchDetails span { color: var(--muted); font-size: 14px; }
+.benchMain b { font-size: clamp(22px, 4vw, 31px); }
+.benchGraph {
+	position: relative;
+	height: clamp(48px, 10vh, 88px);
+	background: linear-gradient(to top, var(--faint) 1px, transparent 1px) 0 0 / 100% 50%;
+	display: flex;
+	align-items: flex-end;
+	gap: 2px;
+	border-bottom: 1px solid var(--type);
+	margin-top: 8px;
+}
+.benchGraph::after { content: ""; position: absolute; width: 100%; bottom: var(--fps30); border-bottom: 1px dashed var(--muted); }
+.benchGraph i { flex: 1; background: var(--type); }
+.benchGraph i.slow { background: var(--sun); }
+.benchAxis,.benchStages > div,.benchDetails > div { display: flex; justify-content: space-between; gap: 5px; }
+.benchAxis { margin-top: 3px; font-size: 12px; }
+.benchStages > div,.benchDetails > div { border-top: 1px solid var(--faint); padding: 5px 0; }
+.benchDetails { margin-top: 10px; }
+.benchDetails b { white-space: nowrap; }
+.benchActions .row { justify-content: center; }
+.benchActions textarea { width: 100%; }
+@media(max-width: 640px), (max-height: 440px) {
+	#modal:has(#benchmarkReport) { --pad: 12px; }
+	.benchActions,.benchDetails { gap: 0 12px; }
+	#benchmarkRun > div { gap: 0 8px; }
+	#frameMeter { font-size: 10px; padding: 4px 6px; }
+}
+@media(max-width: 510px) {
+	.benchDetails { grid-template-columns: 1fr; }
+	#benchmarkRun > div { width: 90vw; font-size: 12px; }
+}

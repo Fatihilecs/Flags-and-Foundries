@@ -30,6 +30,13 @@ export class MapResolution {
 	private still = 0;
 	private preview = false;
 
+	reset() {
+		this.pressure = this.tier = this.healthy = this.slow = this.still = 0;
+		this.lastFrame = undefined;
+		this.lastMove = -Infinity;
+		this.preview = this.moved = false;
+	}
+
 	get terrainScale() {
 		const scale = [1,.8,.6,.45][this.tier];
 		return this.preview ? Math.min(.5,scale*.65) : scale;
