@@ -4,7 +4,7 @@ A game by [Fatihilecs Games](https://github.com/Fatihilecs)
 
 **Community edition · 0.1.2 · Real-time strategy for the browser**
 
-[Play locally](#play-locally) · [Developer guide](docs/DEVELOPMENT.md) · [Roadmap](ROADMAP.md) · [Contribution guide](CONTRIBUTING.md) · [License draft](LICENSE.md)
+[Play locally](#play-locally) · [Developer guide](docs/DEVELOPMENT.md) · [Roadmap](ROADMAP.md) · [Contribution guide](CONTRIBUTING.md) · [License](LICENSE.md)
 
 ![The community title screen with the animated factory and a freight train](docs/images/menu.png)
 
@@ -12,7 +12,7 @@ Choose a nation on the Europe or World map. Decide how much of your army to comm
 
 **[Watch the trailer at F Games Showcase · 08:28](https://youtu.be/_0F_QDCosd8?t=508)** · [Fatihilecs on YouTube](https://www.youtube.com/@Fatihilecs)
 
-> **Review snapshot.** This repository is being prepared for a source-available release. Community terms and the contributor agreement are drafts. Third-party materials retain their existing licenses. Please wait for the submission process to open before sending patches.
+> **Source available.** You can study, build and adapt the game for personal, noncommercial use and contribute improvements. The [community license](LICENSE.md) restricts commercial use and publishing separate games based on covered work. Third-party materials keep their own licenses. [How to contribute](CONTRIBUTING.md).
 
 ## Play locally
 
@@ -43,8 +43,8 @@ These screenshots come from the community build. Country ownership, routes, stra
 - For a balance change, explain how a player’s decision changes and add a repeatable simulation test.
 - For a translation fix, include the language, screen and affected text.
 
-Read the [development notebook](docs/DEVELOPMENT.md), [security policy](SECURITY.md) and [contributor agreement draft](CLA.md). The current [roadmap](ROADMAP.md) lists areas under consideration.
+Read the [development notebook](docs/DEVELOPMENT.md), [security policy](SECURITY.md) and [individual contributor agreement](CLA.md). The current [roadmap](ROADMAP.md) lists areas under consideration.
 
 ## Origins and permissions
 
-Built on [WarFront.io](https://github.com/WarFrontIO/client) by the WarFront.io Team. Its MIT terms remain in effect for the upstream code. The [community license draft](LICENSE.md) proposes separate terms for eligible original work. See the [third-party notices](THIRD_PARTY_LICENSES.md) and [source inventory](docs/PROVENANCE.md) before reusing any part of this project.
+Built on [WarFront.io](https://github.com/WarFrontIO/client) by the WarFront.io Team. Its MIT terms remain in effect for the upstream code. The [community license](LICENSE.md) sets separate terms for eligible original work. See the [third-party notices](THIRD_PARTY_LICENSES.md) and [source inventory](docs/PROVENANCE.md) before reusing any part of this project.

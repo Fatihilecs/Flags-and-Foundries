@@ -2,10 +2,10 @@
 
 These are proposed priorities. Dates and releases are subject to review.
 
-## Before public contributions
-- Complete the license and asset review. Confirm who can grant rights and how contribution approvals are recorded.
-- Document the upstream boundary and test the clean installation on a second machine.
-- Enable private vulnerability reporting and require reviewed changes on the default branch.
+## Project maintenance
+- Check the origin and licensing of incoming code and assets before merging.
+- Test fresh installations on additional devices.
+- Track private vulnerability reporting and default branch protection as repository settings allow.
 
 ## Next development goals
 - Measure frame pacing on lower-memory phones, including globe rotation and rapid zoom.

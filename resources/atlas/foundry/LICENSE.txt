@@ -1,6 +1,6 @@
 # Flags & Foundries Community License 1.0
 
-**Proposed terms for review.** This snapshot is a local publication candidate. The project owner must approve these terms before public release. No signature or approval is represented here.
+**Version 1.0 · Source-available community edition**
 
 ## Scope
 
@@ -12,7 +12,7 @@ The [source inventory](docs/PROVENANCE.md), [comparison of modified files](docs/
 
 ## Permissions
 
-Subject to these conditions, the rights holders grant you a worldwide, non-exclusive, royalty-free license to read, study, copy, build, run and modify the Covered Work for personal noncommercial evaluation, learning, testing and contributing improvements back to the Project. You may use GitHub forks, branches and pull requests for this purpose. Keep these terms, notices, credits and the distinction between upstream and project work with your copies. Make your fork's unofficial status clear.
+Subject to these conditions, the rights holders grant you a worldwide, non-exclusive, royalty-free license to read, study, copy, build, run and modify the Covered Work for personal noncommercial evaluation, learning, testing and contributing improvements back to the Project. You may share modified source through GitHub forks, branches and pull requests for this purpose, including the automated checks needed to test those changes. Keep these terms, notices, credits and the distinction between upstream and project work with your copies. Make your fork's unofficial status clear.
 
 ## Limits
 
@@ -31,7 +31,9 @@ Public visibility and GitHub's repository features are subject to the [GitHub Te
 
 ## Contributions and termination
 
-Proposed submissions are subject to the separate [contribution agreement](CLA.md). A material breach ends the permissions granted here. If it occurs, stop the unauthorized use. Independent rights in third-party components remain unaffected.
+Contributors retain their rights in their own work. Contributions of original material included in this edition are made available under this license, subject to the exceptions above. The [individual contributor agreement](CLA.md) governs additional permissions granted to the maintainer by contributors who accept it.
+
+A material breach ends the permissions granted here. If it occurs, stop the unauthorized use. Independent rights in third-party components remain unaffected.
 
 ## Warranty
 
