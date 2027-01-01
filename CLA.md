@@ -1,4 +1,4 @@
-# Individual contributor agreement · Version 1.0
+# Individual contributor agreement · Version 1.1
 
 ## Recipient
 
@@ -18,11 +18,13 @@ The license applies only to the original work you intentionally submit in the id
 
 ## Community distribution
 
-You authorize distribution of your original contribution under the Flags & Foundries Community License 1.0 in addition to the rights granted to the recipient above. Changes contributed to MapCodec and protocol remain under their respective MIT licenses. Existing third-party rights are unaffected.
+You authorize distribution of your original contribution under the Common Public Attribution License 1.0 (CPAL-1.0) in addition to the rights granted to the recipient above. Changes contributed to MapCodec and protocol remain under their respective MIT licenses. Existing third-party rights are unaffected.
+
+This agreement concerns submissions to the official project. It does not condition your exercise of any rights granted by CPAL-1.0. Earlier acceptances are not treated as consent to this revision.
 
 ## Acceptance
 
-For each pull request, each individual author must post a separate acceptance comment from their own GitHub account before merge. Use the statement in [CONTRIBUTING.md](CONTRIBUTING.md). Identify version 1.0 by its permanent link, the recipient, the pull request URL and the full head commit ID. Each acceptance applies only to that author's contributions through that commit. Confirm again after further commits. An automated message, a checkbox or a previous pull request does not suffice.
+For each pull request, each individual author must post a separate acceptance comment from their own GitHub account before merge. Use the statement in [CONTRIBUTING.md](CONTRIBUTING.md). Identify version 1.1 by its permanent link, the recipient, the pull request URL and the full head commit ID. Each acceptance applies only to that author's contributions through that commit. Confirm again after further commits. An automated message, a checkbox or a previous pull request does not suffice.
 
 No acceptance is required for ordinary discussion, feature suggestions or bug reports without contributed code or assets. If an organization owns your work, obtain its authorization before submitting it and arrange separate confirmation with the maintainer. Never post private identity or employment documents publicly.
 
