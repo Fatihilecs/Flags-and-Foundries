@@ -1,6 +1,6 @@
 # Provenance and third-party notices
 
-The community license applies only to eligible original additions. Preserve the following notices when using these components. MIT permissions include commercial use of MIT material.
+CPAL-1.0 applies to the original Flags & Foundries software and additions. In mixed files, pre-existing MIT portions remain MIT. See [the license](LICENSE.md) and [source notices](NOTICE.txt). Preserve the following notices when using these components. MIT permissions include commercial use of MIT material.
 
 | Material | Provenance | Terms |
 |---|---|---|

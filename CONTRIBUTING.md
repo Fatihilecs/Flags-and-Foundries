@@ -1,6 +1,6 @@
 # Contributing
 
-Bug reports, feature suggestions, translations, documentation and patches are welcome. Read the [community license](LICENSE.md) before using the code. To report a security issue, follow [SECURITY.md](SECURITY.md) privately.
+Bug reports, feature suggestions, translations, documentation and patches are welcome. Read the [CPAL-1.0 license](LICENSE.md) before using the code. To report a security issue, follow [SECURITY.md](SECURITY.md) privately.
 
 ## A small first change
 
@@ -14,11 +14,13 @@ Never include private account details, credentials, original soundtrack, release
 
 ## Contributor agreement for pull requests
 
-Read [version 1.0 of the individual contributor agreement](https://github.com/Fatihilecs/Flags-and-Foundries/blob/7c429f4dc3dc2f2c55f81b270c053440ef5e06a6/CLA.md). You keep ownership. You give the creator permission to use and sublicense your work in commercial and closed-source editions too. If you disagree, you can still discuss ideas and report issues without submitting a patch.
+This procedure applies to submissions to the official repository only. Using the code under CPAL requires no contributor agreement.
+
+Read [version 1.1 of the individual contributor agreement](CLA.md). You keep ownership. You give the creator permission to use and sublicense your work in commercial and closed-source editions too. If you disagree, you can still discuss ideas and report issues without submitting a patch.
 
 Each author must post the following as a separate comment on the pull request. Replace the two bracketed fields. Use the latest full commit ID shown in the pull request's Commits tab. If the branch changes, each author must confirm the new head before merge.
 
-> I agree to the Flags & Foundries Individual Contributor Agreement 1.0 at https://github.com/Fatihilecs/Flags-and-Foundries/blob/7c429f4dc3dc2f2c55f81b270c053440ef5e06a6/CLA.md with the individual creator identified there as @Fatihilecs, for my contributions to [pull request URL] through [full head commit ID]. I have authority to submit them and have disclosed all third-party material.
+> I agree to the Flags & Foundries Individual Contributor Agreement 1.1 at https://github.com/Fatihilecs/Flags-and-Foundries/blob/10269f820a201c821df64e7c1537e3eaa9880b70/CLA.md with the individual creator identified there as @Fatihilecs, for my contributions to [pull request URL] through [full head commit ID]. I have authority to submit them and have disclosed all third-party material.
 
 ## Maintainer review
 

@@ -1,6 +1,6 @@
 # Source inventory · 0.1.2
 
-This comparison covers source, style sheets, tests, scripts and selected build files. See [third-party notices](../THIRD_PARTY_LICENSES.md) for exact upstream revisions and content terms. These categories describe file history, not ownership. Upstream portions keep their original licenses.
+This historical inventory predates CPAL headers (base revision 5fd5a8c). This comparison covers source, style sheets, tests, scripts and selected build files. See [third-party notices](../THIRD_PARTY_LICENSES.md) for exact upstream revisions and content terms. These categories describe file history, not ownership. Upstream portions keep their original licenses.
 
 ## Unchanged from upstream (109)
 

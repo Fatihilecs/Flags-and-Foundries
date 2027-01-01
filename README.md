@@ -12,7 +12,7 @@ Choose a nation on the Europe or World map. Decide how much of your army to comm
 
 **[Watch the trailer at F Games Showcase · 08:28](https://youtu.be/_0F_QDCosd8?t=508)** · [Fatihilecs on YouTube](https://www.youtube.com/@Fatihilecs)
 
-> **Source available.** You can study, build and adapt the game for personal, noncommercial use and contribute improvements. The [community license](LICENSE.md) restricts commercial use and publishing separate games based on covered work. Third-party materials keep their own licenses. [How to contribute](CONTRIBUTING.md).
+> **CPAL-1.0.** You may modify and distribute covered code, including commercially, under the [license](LICENSE.md). Show **Fatihilecs** prominently at the start of each graphical session, including in larger works. Our main menu also links to YouTube as a courtesy. Provide the corresponding covered source for distributions and external deployments, including network use. See sections 3, 14 and 15 and Exhibit B. [Third-party licenses](THIRD_PARTY_LICENSES.md) remain in effect.
 
 ## Play locally
 
@@ -47,4 +47,6 @@ Read the [development notebook](docs/DEVELOPMENT.md), [security policy](SECURITY
 
 ## Origins and permissions
 
-Built on [WarFront.io](https://github.com/WarFrontIO/client) by the WarFront.io Team. Its MIT terms remain in effect for the upstream code. The [community license](LICENSE.md) sets separate terms for eligible original work. See the [third-party notices](THIRD_PARTY_LICENSES.md) and [source inventory](docs/PROVENANCE.md) before reusing any part of this project.
+Built on [WarFront.io](https://github.com/WarFrontIO/client) by the WarFront.io Team. Its MIT terms remain in effect for the upstream code. The [Common Public Attribution License 1.0](LICENSE.md) sets separate terms for eligible original work. See the [third-party notices](THIRD_PARTY_LICENSES.md) and [source inventory](docs/PROVENANCE.md) before reusing any part of this project.
+
+This source tree includes [the license and attribution terms](LICENSE.md) and [source notices](NOTICE.txt). The license change applies to this revision. Earlier releases retain the terms accompanying those releases. The previous commercial restrictions do not apply to covered code received under CPAL-1.0.

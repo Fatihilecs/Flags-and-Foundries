@@ -1,6 +1,6 @@
 # Modified files · 0.1.2 review snapshot
 
-These line numbers refer to this review snapshot only. They identify inserted or replaced lines relative to the linked sources, including formatting changes. They do not establish authorship or licensing. Deletions have no line number in the new file. The upstream portions retain their licenses. Local changes to MapCodec and protocol remain MIT.
+These line numbers refer to the [pre-CPAL snapshot](https://github.com/Fatihilecs/Flags-and-Foundries/tree/5fd5a8c6b87517ef6eac4910084f9fbf062b1efa) before source notices were inserted. They identify inserted or replaced lines relative to the linked sources, including formatting changes. They do not establish authorship or licensing. Deletions have no line number in the new file. The upstream portions retain their licenses. Local changes to MapCodec and protocol remain MIT.
 
 | Community path | Original | Changed lines in this snapshot |
 |---|---|---|
