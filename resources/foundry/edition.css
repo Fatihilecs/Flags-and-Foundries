@@ -215,3 +215,26 @@ nav+nav:before{background:var(--faint)}
 #start .dev-title{font:700 clamp(25px,3.1vw,68px)/1 Cond,Barlow,sans-serif;letter-spacing:-.02em;color:var(--type)}
 .dev-title span{display:block;font:700 11px/2 Barlow,sans-serif;letter-spacing:.22em;color:var(--red)}
 .brand span{font-size:22px}
+
+/* Medal cabinet and in-match award */
+dialog.ff-dialog:has(#medalGrid){width:min(840px,94vw);padding:0 18px 18px;background:var(--sheet);color:var(--type);border-top:4px solid var(--signal)}
+#modal:has(#medalGrid) h2{position:sticky;top:0;z-index:1;padding:10px 0;background:var(--sheet)}
+#medalGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:9px;text-align:left}
+#medalGrid article{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--faint);background:#8088870a}
+#medalGrid .won{background:#e5ab4320;border-color:#c49850}
+#medalGrid strong,#medalToast strong{display:block;font:700 18px/1.08 Barlow,sans-serif}
+#medalGrid p{font:500 14px/1.24 Barlow,sans-serif;margin:5px 0;color:var(--muted)}
+#medalGrid small,#medalToast small{font:700 11px/1.2 Barlow,sans-serif;letter-spacing:.09em;text-transform:uppercase}
+#medalGrid .won small{color:var(--accent)}
+#medalGrid .locked small{color:var(--muted)}
+#medalGrid .emblem,#medalToast .emblem{width:58px;height:66px;filter:drop-shadow(0 2px 1px #16262b35)}
+#medalGrid .locked .emblem{filter:grayscale(1);opacity:.63}
+#matchAwards{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#matchAwards span{display:flex;align-items:center;gap:6px;font-weight:600}
+#matchAwards .emblem{width:32px;height:36px}
+#medalToast{position:fixed;inset:max(12px,env(safe-area-inset-top)) 0 auto;margin:0 auto;box-sizing:border-box;width:fit-content;max-width:90vw;background:#19272b;color:#fff2d7;border:1px solid #d19c55;border-bottom:3px solid #fa602f;box-shadow:0 6px 22px #12202566;padding:7px 22px 7px 12px;pointer-events:none;z-index:9999;overflow:visible;text-align:left}
+#medalToast:not([hidden]){display:flex;align-items:center;gap:14px}
+#medalToast small{display:block;color:#ffca76;margin-bottom:4px}
+#medalToast .emblem{width:49px;height:55px}
+@media(max-height:480px){#medalToast .emblem{width:36px;height:41px}#medalToast{padding:5px 14px}#medalGrid article{padding:8px}#medalGrid .emblem{width:44px;height:50px}}
+@media(max-width:680px){#menu footer nav{gap:0}#menu footer nav :is(button,.channel){width:clamp(28px,6vw,36px)}}

@@ -100,3 +100,26 @@ for (const nations of [
 		}
 	});
 }
+
+test("match medals survive saves and legacy saves start with unknown history", () => {
+	try {
+		startGame(grid(),mode,172,[{name:"Atlas"}],0,true,{...defaults,bots:9});
+		spawnManager.finalizeSelection();
+		step(4);
+		const record = strategy!.medals!;
+		record.earned.push("spark");
+		record.factories = 1;
+		record.reign = 350;
+		const saved = structuredClone(captureMatch());
+		quitGame();
+		restoreMatch(grid(),mode,structuredClone(saved));
+		deepStrictEqual(strategy!.medals,record);
+		quitGame();
+		delete saved.simulation.state.medals;
+		restoreMatch(grid(),mode,saved);
+		equal(strategy!.medals!.known,false);
+		deepStrictEqual(strategy!.medals!.earned,[]);
+	} finally {
+		quitGame();
+	}
+});

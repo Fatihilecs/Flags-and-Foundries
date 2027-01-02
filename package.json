@@ -11,6 +11,7 @@
     "prepare:sea": "tsx scripts/prepare-sea.ts",
     "perf:routes": "tsx scripts/measure-routes.ts",
     "perf:battle": "tsx scripts/measure-battle.ts",
+    "test:medals": "node scripts/test-medals.mjs",
     "test:ui": "node scripts/test-foundry.mjs",
     "preview": "node scripts/serve-local.cjs"
   },
@@ -34,5 +35,5 @@
   },
   "private": true,
   "license": "CPAL-1.0",
-  "version": "0.1.5"
+  "version": "0.1.6"
 }

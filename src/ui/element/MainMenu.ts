@@ -19,6 +19,7 @@ All Rights Reserved.
 */
 import {tr, languageChanged} from "../../i18n/Locale";
 import {mixer,volumeDefaults} from "../../audio/Mixer";
+import {medalButton} from "../foundry/MedalRoom";
 import {savedGames} from "./MatchSaves";
 import {setupMatch} from "./MatchSetup";
 import {getSetting, getSettingObject, updateSetting} from "../../util/settings/UserSettingManager";
@@ -56,7 +57,7 @@ load.title = tr("Kayıtlı oyunlar");
 load.setAttribute("aria-label", tr("Yükle"));
 load.setAttribute("aria-haspopup", "dialog");
 load.innerHTML = icon("folder");
-byId("prefs").before(load);
+byId("prefs").before(medalButton(), load);
 const sheet = byId("sheet"),
 	heading = byId("sheetTitle");
 const setup = byId<HTMLFormElement>("setup"),

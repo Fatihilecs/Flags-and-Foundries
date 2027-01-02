@@ -33,7 +33,9 @@ import {blockInteraction} from "../UIEventResolver";
 import {hideAllUIElements, loadStaticElement, showUIElement} from "../UIManager";
 import {interactionManager} from "../../event/InteractionManager";
 import {mapActionHandler} from "../../game/action/MapActionHandler";
-import {gameResultRegistry, gameInitRegistry, gameStartRegistry, quitGame} from "../../game/Game";
+import {collect, matchAwards, resetMedals} from "../foundry/MedalRoom";
+import {victory} from "../../game/strategy/Medals";
+import {gameQuitRegistry, gameResultRegistry, gameInitRegistry, gameStartRegistry, quitGame} from "../../game/Game";
 import {isPlaying} from "../../game/GameData";
 import {clientPlayer} from "../../game/player/PlayerManager";
 import {strategy} from "../../game/strategy/Strategy";
@@ -208,12 +210,18 @@ function updateTroops() {
 window.addEventListener("resize", () => {
 	if (isPlaying) updateTroops();
 });
+gameQuitRegistry.register(() => {
+	collect(strategy, true);
+	resetMedals();
+});
 gameTicker.registry.register(() => {
+	collect(strategy);
 	if (gameTicker.getTickCount() % 2 === 0) updateTroops();
 	if (gameTicker.getTickCount() % 20 === 0) write(clock, elapsedTime(gameTicker.getElapsedTime()));
 });
 
 gameInitRegistry.register(() => {
+	resetMedals();
 	closeSurface();
 	hideAllUIElements();
 	showUIElement("GameHud");
@@ -235,10 +243,12 @@ gameStartRegistry.register(() => {
 });
 
 gameResultRegistry.register((result) => {
+	if (strategy && result.winners.includes(clientPlayer)) victory(strategy);
 	closeSurface();
 	showDialog(
 		tr("Maç sonucu"),
-		[paragraph(result.getWinnerString()), button(tr("Ana menüye dön"), leave, "row hot")],
+		[paragraph(result.getWinnerString()), ...matchAwards(strategy), button(tr("Ana menüye dön"), leave, "row hot")],
 		false,
 	);
+	collect(strategy, true);
 });

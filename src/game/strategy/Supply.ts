@@ -17,11 +17,13 @@ The Initial Developer and Original Developer is Fatihilecs.
 Portions created by Fatihilecs are Copyright (c) 2027 Fatihilecs.
 All Rights Reserved.
 */
+import {award} from "./Medals";
 import {tr} from "../../i18n/Locale";
 import type {Strategy} from "./Strategy";
 import {neighbors} from "./Land";
 
 type Pocket = {
+	mainTile?: number;
 	owner: number;
 	tile: number;
 	from: number;
@@ -90,6 +92,14 @@ export class Supply {
 			this.components.set(owner, islands);
 		}
 		const [main, ...parts] = islands;
+		if (main && old.length && g.medals?.id === owner) {
+			for (const pocket of old) {
+				if (pocket.mainTile !== undefined && main.includes(pocket.mainTile) && main.includes(pocket.tile)) {
+					award(g.medals, owner, "corridor");
+					break;
+				}
+			}
+		}
 		if (!parts.length) return;
 		const sites = [...g.sites.values()].filter((s) => s.owner === owner && s.level > 0);
 		const ports = sites.filter((s) => s.kind === "port" && s.dock >= 0);
@@ -138,6 +148,7 @@ export class Supply {
 			);
 			const since = previous?.since ?? g.now;
 			const pocket: Pocket = {
+				mainTile: main[0],
 				owner,
 				cells,
 				tile: cells[0],

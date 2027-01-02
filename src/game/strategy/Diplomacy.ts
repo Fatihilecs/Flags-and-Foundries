@@ -17,6 +17,8 @@ The Initial Developer and Original Developer is Fatihilecs.
 Portions created by Fatihilecs are Copyright (c) 2027 Fatihilecs.
 All Rights Reserved.
 */
+import {award} from "./Medals";
+import {rules} from "./Balance";
 import {tr} from "../../i18n/Locale";
 import {neighbors} from "./Land";
 import type {Strategy} from "./Strategy";
@@ -220,6 +222,13 @@ export class Diplomacy {
 			}
 			this.offers.splice(i, 1);
 			if (cmd === "accept") {
+				const record = g.medals;
+				if (record && (record.id === a || record.id === b)) {
+					record.allied = true;
+					award(record, record.id, "pact");
+					const left = this.remaining(a,b);
+					if (left > 0 && left <= 5 * rules.tps) award(record, record.id, "deadline");
+				}
 				this.pacts.set(key, this.now + this.remaining(a, b) + 6000);
 				this.fronts.get(a)?.delete(b);
 				this.fronts.get(b)?.delete(a);

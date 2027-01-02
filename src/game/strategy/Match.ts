@@ -34,7 +34,7 @@ export const defaults = {
 	victory: 90,
 	nations: [] as Nation[],
 };
-export type Match = typeof defaults;
+export type Match = typeof defaults & {randomCountry?: boolean};
 export function validateMatch(m: Match, humans = 1) {
 	const count = m.nations.length || m.bots + humans;
 	if (!Number.isInteger(count) || count < 2 || m.bots < 0 || m.bots > 499 || m.nations.length > 500)

@@ -167,6 +167,7 @@ export function setupMatch() {
 	let preview: MapPreview | undefined;
 	let customMode = false;
 	let simulationOrder: Nation[] = [];
+	let rolled = false;
 	let country = values["nation"] || "tr";
 	let request: AbortController | undefined;
 	function draw() {
@@ -189,6 +190,7 @@ export function setupMatch() {
 		draw();
 	}
 	async function updateMap() {
+		rolled = false;
 		request?.abort();
 		const token = ++serial;
 		const controller = (request = new AbortController());
@@ -245,7 +247,8 @@ export function setupMatch() {
 			}
 		}
 	}
-	function cycle(step: number) {
+	function cycle(step: number, dice = false) {
+		rolled = dice;
 		if (!roster.length) return;
 		nation.selectedIndex = (nation.selectedIndex + step + roster.length) % roster.length;
 		country = nation.value;
@@ -254,7 +257,7 @@ export function setupMatch() {
 	nation.onchange = () => cycle(0);
 	prev.onclick = () => cycle(-1);
 	next.onclick = () => cycle(1);
-	random.onclick = () => cycle(1 + Math.floor(Math.random() * (roster.length - 1)));
+	random.onclick = () => cycle(1 + Math.floor(Math.random() * (roster.length - 1)), true);
 	map.onchange = updateMap;
 	mode.onchange = () => {
 		if (mode.value === "real" && !roster.length) void updateMap();
@@ -347,6 +350,7 @@ export function setupMatch() {
 					}
 				: defaults),
 			nations,
+			randomCountry: real && rolled,
 			bots: real ? nations.length - 1 : customMode ? +bots.value : defaults.bots,
 		};
 		const invalid =

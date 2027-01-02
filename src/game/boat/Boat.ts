@@ -28,7 +28,10 @@ import {TerritoryTransaction} from "../transaction/TerritoryTransaction";
 import {wrapsSea,seaDelta,seaX} from "../../map/SeaGeometry";
 import {rules} from "../strategy/Balance";
 
+import {strategy} from "../strategy/Strategy";
+import {award} from "../strategy/Medals";
 export class Boat {
+	rescue = false;
 	snapshot() {
 		const {owner, ...state} = this;
 		return {owner:owner.id, state};
@@ -147,7 +150,10 @@ export class Boat {
 			//TODO: find a way to nicely integrate this with the normal attack system (the first tile currently has no cost)
 			const target = territoryManager.getOwner(this.path[--this.currentNode]);
 			if(this.returning){
-				if(this.canReturn())this.owner.addTroops(this.troops);
+				if (this.canReturn()) {
+					this.owner.addTroops(this.troops);
+					if (this.rescue && this.troops > 0) award(strategy?.medals, this.owner.id, "rescue");
+				}
 			} else if (this.owner.isAlive() && gameMode.canAttack(this.owner.id, target)) {
 				const transaction = new TerritoryTransaction(this.owner, playerManager.getPlayer(target));
 				territoryManager.conquer(this.path[this.currentNode], this.owner.id, transaction);

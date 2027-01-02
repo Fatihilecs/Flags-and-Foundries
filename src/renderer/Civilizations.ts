@@ -17,6 +17,7 @@ The Initial Developer and Original Developer is Fatihilecs.
 Portions created by Fatihilecs are Copyright (c) 2027 Fatihilecs.
 All Rights Reserved.
 */
+import {leaderOf} from "../game/strategy/Medals";
 import {locale} from "../i18n/Locale";
 import {canvasContext} from "./Canvas2D";
 import {getSetting} from "../util/settings/UserSettingManager";
@@ -137,15 +138,7 @@ export class Civilizations {
 		const fill = getSetting("country-fill"),
 			outline = getSetting("country-outline");
 		const tick = Math.floor(g.now / 8);
-		if (this.lastArmy !== tick) {
-			this.leader = -1;
-			let best = 0;
-			for (const p of g.world.players) {
-				if (!p.isAlive() || p.getTroops() <= best) continue;
-				best = p.getTroops();
-				this.leader = p.id;
-			}
-		}
+		if (this.lastArmy !== tick) this.leader = leaderOf(g);
 		const key = [
 			this.leader,
 			w,

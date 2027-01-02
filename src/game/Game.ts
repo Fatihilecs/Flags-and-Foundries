@@ -17,6 +17,7 @@ The Initial Developer and Original Developer is Fatihilecs.
 Portions created by Fatihilecs are Copyright (c) 2027 Fatihilecs.
 All Rights Reserved.
 */
+import {newRecord} from "./strategy/Medals";
 import {commands} from "./strategy/Diplomacy";
 import {defaults,validateMatch,type Match} from "./strategy/Match";
 import {wrapsSea} from "../map/SeaGeometry";
@@ -93,6 +94,7 @@ export function startGame(map: GameMap, mode: GameMode, seed: number, players: {
 			for(const b of boatManager.getBoats())if(b.getPlayer().id===id)b.troops=Math.floor(b.troops*(1-ratio));
 		}
 	},seed,{...settings}));
+	if (isLocal && strategy) strategy.medals = newRecord(clientId, !restore);
 	for(const p of playerManager.getPlayers()){
 		const nation=nations[p.id];
 		if (!playerManager.isBot(p.id)) p.leader=p.name;

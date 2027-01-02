@@ -1,3 +1,11 @@
+# Flags & Foundries v0.1.6 · Achievements
+
+- Unlock 12 achievements, each with its own medal.
+- Open the medal icon in the main menu to see your collection and goals.
+- Earn animated awards during play and see your medals again at the end of the match.
+
+Your collection stays in this browser on this device.
+
 # Flags & Foundries v0.1.5 · Random country, alliance alerts and the crown
 
 - Roll the die to pick a different country before a match.

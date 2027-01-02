@@ -235,6 +235,7 @@ test("transport limit, debit, recall, landing and naval loss", () => {
 	const boat = boatManager.getBoats()[0];
 	for (let i = 0; i < 20; i++) boatManager.tick();
 	equal(g.order(0, "recall", boat.id, 0), "");
+	ok(!g.medals!.earned.includes("rescue"));
 	equal(a.getTroops(), 729);
 	for (let i = 0; i < 50; i++) boatManager.tick();
 	equal(a.getTroops(), 829);
@@ -400,6 +401,7 @@ test("A threatened transport can recall before the first shot and return its tro
 	}
 	ok(g.contacts.has(boat));
 	equal(g.order(0, "recall", boat.id, 0), "");
+	ok(!g.medals!.earned.includes("rescue"));
 	for (let i = 0; i < 25; i++) {
 		boatManager.tick();
 		run(1);
@@ -408,6 +410,7 @@ test("A threatened transport can recall before the first shot and return its tro
 	equal(boatManager.count(0), 0);
 	equal(a.getTroops(), before);
 	equal(g.losses.size, 0);
+	ok(g.medals!.earned.includes("rescue"));
 });
 
 test("date line shortens naval interpolation and radar only on a wrapping map", () => {
@@ -556,6 +559,7 @@ test("inland encirclement recovers through corridor, then surrenders locally to 
 	for (let x = 80; x < 90; x++) claim(t(x, 32), 0);
 	run(40);
 	ok(!g.supply.isWeak(t(93, 32)));
+	ok(g.medals!.earned.includes("corridor"));
 	claim(t(88, 32), 1);
 	g.supply.hit(1, 0, t(88, 32), 10);
 	g.supply.hit(2, 0, t(96, 32), 35);
@@ -690,4 +694,81 @@ test("client feedback only fires for accepted actions, credited deliveries and a
 	run(70);
 	ok(sent.includes("intercepted false"));
 	quitGame();
+});
+
+import {newRecord, victory, trackLand, checkSites} from "../src/game/strategy/Medals";
+import type {Site} from "../src/game/strategy/Strategy";
+test("medals count completed factories once and require known history for victory conditions", () => {
+	const {g,a,run} = match();
+	a.gold = 3000000;
+	const r = g.medals!;
+	const x = t(30,40);
+	equal(g.order(0,"factory",0,x),"");
+	run(39);
+	equal(r.factories,0);
+	run(1);
+	ok(r.earned.includes("spark"));
+	equal(g.order(0,"upgrade",x,x),"");
+	run(40);
+	equal(r.factories,1);
+	g.settings.randomCountry = true;
+	g.settings.nations = [{name:"Test",code:"xx",runs:[]}];
+	victory(g);
+	victory(g);
+	deepEqual(r.earned,["spark","dice","chimney","wolf"]);
+	g.medals = newRecord(0,false);
+	victory(g);
+	deepEqual(g.medals.earned,[]);
+	g.medals = newRecord(0);
+	g.medals.factories = 2;
+	g.settings.teams = 2;
+	g.settings.randomCountry = false;
+	victory(g);
+	deepEqual(g.medals.earned,[]);
+});
+test("alliance extension in the last five seconds awards both pact medals and excludes lone wolf", () => {
+	const {g,run} = match();
+	const d = g.diplomacy;
+	ok(d.act(0,1,"pact") && d.act(1,0,"accept"));
+	run(5900);
+	ok(d.act(1,0,"extend") && d.act(0,1,"accept"));
+	victory(g);
+	deepEqual(g.medals!.earned.filter(x => x !== "crown"),["pact","deadline"]);
+});
+test("crown streak resets on losing the lead and unlocks after 1200 continuous ticks", () => {
+	const {g,a,b,run} = match();
+	a.addTroops(500);
+	run(1199);
+	ok(!g.medals!.earned.includes("crown"));
+	b.addTroops(1000);
+	run(1);
+	equal(g.medals!.reign,0);
+	a.addTroops(2000);
+	run(1200);
+	ok(g.medals!.earned.includes("crown"));
+});
+test("recovery needs a 90 percent loss and the full peak, sites count buildings not upgrades", () => {
+	const r = newRecord(0);
+	for (const area of [999,1,2400,241,2400,240,2399]) trackLand(r,area);
+	deepEqual(r.earned,[]);
+	trackLand(r,2400);
+	const sites = new Set<Site>();
+	for (const kind of ["city","port","factory"] as const)
+		for (let n=0;n<3;n++) sites.add({kind,tile:sites.size,owner:0,level:3,slots:[],dock:-1,finish:0});
+	const last = [...sites][8];
+	last.level=0;
+	checkSites(r,sites);
+	deepEqual(r.earned,["phoenix"]);
+	last.level=1;
+	checkSites(r,sites);
+	deepEqual(r.earned,["phoenix","foundry"]);
+});
+test("first voyage waits for a foreign delivery", () => {
+	const {g,a,b,run,until} = match();
+	a.gold=b.gold=500000;
+	equal(g.order(0,"port",0,t(15,10)),"");
+	equal(g.order(1,"port",0,t(112,10)),"");
+	run(40);
+	ok(!g.medals!.earned.includes("voyage"));
+	until(()=>g.medals!.earned.includes("voyage"),4000);
 });

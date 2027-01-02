@@ -45,7 +45,7 @@ export interface World {
 	bot: (owner: number) => boolean;
 	border: (owner: number) => Set<number>;
 }
-export type Site = {tile: number; owner: number; kind: Kind; level: number; finish: number; slots: number[]; dock: number};
+export type Site = {tile: number; owner: number; kind: Kind; builder?: number; level: number; finish: number; slots: number[]; dock: number};
 type Route = {from: Site; to: Site; path: number[]};
 type Delivery = Route & {owner: number; recipient: number; index: number; loot: boolean; bounty: number};
 type Ship = {id: number; owner: number; tile: number; center: number; hp: number; next: number; path: number[]; index: number};
@@ -77,7 +77,9 @@ export interface MatchFeedback {
 	impact(tile: number, intercepted: boolean, owner: number, victim: number): void;
 }
 
+import {award, trackMatch, type newRecord} from "./Medals";
 export class Strategy {
+	medals?: ReturnType<typeof newRecord>;
 	feedback?: MatchFeedback;
 	now = 0;
 	readonly land:Land;
@@ -315,14 +317,16 @@ export class Strategy {
 				slots: [],
 				dock: this.dock(target),
 			};
+			site.builder = id;
 			this.sites.set(target, site);
 			this.siteRevision++;
 			this.byOwner[id].add(site);
 		} else if (action === "recall") {
-			this.world
-				.boats()
-				.find((b) => b.id === source)
-				?.recall();
+			const boat = this.world.boats().find(b => b.id === source);
+			if (boat) {
+				boat.rescue = this.contacts.has(boat);
+				boat.recall();
+			}
 		} else if (action === "move" || action === "ship") {
 			let f = this.fleet.find((ship) => ship.id === source);
 			if (action === "ship") {
@@ -379,7 +383,13 @@ export class Strategy {
 		if (s.level === 1) {
 			if (s.kind === "fort") this.zone(s, true);
 			if (s.kind === "port") this.ports.add(s);
-			if (s.kind === "factory") this.factories.add(s);
+			if (s.kind === "factory") {
+				this.factories.add(s);
+				if (this.medals?.id === s.owner && s.builder === s.owner) {
+					this.medals.factories++;
+					award(this.medals, s.owner, "spark");
+				}
+			}
 			if (s.kind === "sam") this.batteries.add(s);
 			if (station(s)) this.dirty.add(s);
 		}
@@ -442,6 +452,7 @@ export class Strategy {
 		this.naval();
 		this.air();
 		this.supply.tick();
+		if (this.medals) trackMatch(this, this.byOwner[this.medals.id]);
 		for (let id = this.now % 200; id < this.world.players.length; id += 200) {
 			if (this.world.bot(id)) this.automate(this.world.players[id]);
 		}
@@ -610,6 +621,7 @@ export class Strategy {
 				? d.bounty
 				: tradeGold(d.path.length - 1, this.levels(d.owner, "port"));
 		this.world.players[d.owner].gold += Math.round(amount*this.settings.economy);
+		if (!train && !d.loot && d.owner !== d.recipient) award(this.medals, d.owner, "voyage");
 		if (!train && !d.loot) this.diplomacy.traded(d.owner,d.recipient);
 		if (!train && !d.loot) this.world.players[d.recipient].gold += Math.round(amount*this.settings.economy);
 		this.feedback?.income(d.owner, train, d.to.tile);
