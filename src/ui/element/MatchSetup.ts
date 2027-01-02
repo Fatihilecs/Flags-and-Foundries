@@ -150,7 +150,9 @@ export function setupMatch() {
 	const fast = byId<HTMLButtonElement>("fast"),
 		custom = byId<HTMLButtonElement>("custom");
 	const prev = byId<HTMLButtonElement>("prevCountry"),
-		next = byId<HTMLButtonElement>("nextCountry");
+		next = byId<HTMLButtonElement>("nextCountry"),
+		random = byId<HTMLButtonElement>("randomCountry");
+	random.title = tr("Rastgele ülke");
 	const choice = byId("choice"),
 		flag = byId<HTMLImageElement>("teamFlag");
 	const previewCanvas = byId<HTMLCanvasElement>("preview");
@@ -178,6 +180,7 @@ export function setupMatch() {
 	function syncMode() {
 		const real = mode.value === "real";
 		choice.hidden = !real;
+		random.disabled = !real || roster.length < 2;
 		nation.disabled = prev.disabled = next.disabled = !roster.length || !real;
 		bots.disabled = real;
 		byId("setup-bots-label").hidden = real;
@@ -251,6 +254,7 @@ export function setupMatch() {
 	nation.onchange = () => cycle(0);
 	prev.onclick = () => cycle(-1);
 	next.onclick = () => cycle(1);
+	random.onclick = () => cycle(1 + Math.floor(Math.random() * (roster.length - 1)));
 	map.onchange = updateMap;
 	mode.onchange = () => {
 		if (mode.value === "real" && !roster.length) void updateMap();

@@ -89,7 +89,11 @@ nav+nav:before{background:var(--faint)}
 #choice{background:#19272b;color:#f3efdf;height:51px;justify-content:space-between}
 .night #choice{background:#0d171d}
 #choice button{width:52px;height:100%;font:500 30px/1 Barlow;padding-bottom:4px}
-#choice label{gap:10px}
+#choice label{gap:10px;min-width:0;flex:1;justify-content:center}
+#choice button{flex-shrink:0}
+#choice #randomCountry{padding:0;display:grid;place-items:center;color:#f4ce83;border-left:1px solid #ffffff30}
+#choice label select{min-width:0;text-overflow:ellipsis}
+#pactWarning{position:absolute;top:19%;left:50%;transform:translateX(-50%);max-width:70%;background:#17282cf2;color:#ffdc95;border:1px solid #ba9559;padding:6px 12px;font:600 15px Barlow,sans-serif;text-align:center;pointer-events:none;white-space:pre-line;z-index:4}
 #choice select{appearance:none;cursor:pointer;text-align:center;font:600 19px Barlow;background:none;color:inherit;border:0}
 #choice option{color:#f3efdf;background:#19272b}
 #teamFlag{width:26px;height:17px}

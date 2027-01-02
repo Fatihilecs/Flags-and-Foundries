@@ -185,7 +185,7 @@ document.addEventListener(
 		const id = control.id;
 		if (["yes", "no", "confirmOrder", "recallTransport"].includes(id)) return;
 		if (id === "launch") mixer.play("seal");
-		else if (id === "prevCountry" || id === "nextCountry") mixer.play("flag");
+		else if (id === "prevCountry" || id === "nextCountry" || id === "randomCountry") mixer.play("flag");
 		else if (id === "viewGlobe" || id === "findTerritory" || id === "nation") mixer.play("compass");
 		else if (id.startsWith("close") || id === "wheelClose" || id === "cancelOrder") mixer.play("close");
 		else if (["btnStartSingleplayer", "prefs", "openSettings", "worldNews", "economyBar"].includes(id)) mixer.play("page");

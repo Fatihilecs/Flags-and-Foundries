@@ -26,6 +26,18 @@ import type {GlobeProjection} from "../game/action/GlobeProjection";
 import {mapDetails} from "./MapDetails";
 import {graphics} from "./Graphics";
 
+function drawCrown(ctx: CanvasRenderingContext2D, x: number, y: number) {
+	ctx.save();
+	ctx.lineWidth = 1;
+	ctx.translate(x, y);
+	ctx.fillStyle = "#ffcf55";
+	ctx.strokeStyle = "#754411";
+	const emblem = new Path2D("M0 2L4 5L7 0L10 5L14 2L12 11H2Z M2 9H12");
+	ctx.fill(emblem);
+	ctx.stroke(emblem);
+	ctx.restore();
+}
+
 type Badge = {
 	id: number;
 	left: number;
@@ -64,6 +76,7 @@ export class Civilizations {
 		mapDetails.countryBoxes.length = 0;
 		this.canvas.width = this.army.width = 1;
 	}
+	private leader = -1;
 	private refresh(g: Strategy, id: number) {
 		if (!this.order.length) {
 			this.order = g.world.players
@@ -123,7 +136,18 @@ export class Civilizations {
 		}
 		const fill = getSetting("country-fill"),
 			outline = getSetting("country-outline");
+		const tick = Math.floor(g.now / 8);
+		if (this.lastArmy !== tick) {
+			this.leader = -1;
+			let best = 0;
+			for (const p of g.world.players) {
+				if (!p.isAlive() || p.getTroops() <= best) continue;
+				best = p.getTroops();
+				this.leader = p.id;
+			}
+		}
 		const key = [
+			this.leader,
 			w,
 			h,
 			devicePixelRatio,
@@ -139,7 +163,6 @@ export class Civilizations {
 			...g.diplomacy.traitors.keys(),
 		].join();
 		const redraw = key !== this.last;
-		const tick = Math.floor(g.now / 8);
 		if (!redraw && tick === this.lastArmy) return;
 		this.lastArmy = tick;
 		if (redraw) {
@@ -208,7 +231,7 @@ export class Civilizations {
 		boxes.push(...mapDetails.hudBoxes);
 		this.badges = [];
 		const scale = [0.82, 1, 1.22][graphics.textSize];
-		for (const owner of this.order) {
+		for (const owner of [this.leader, ...this.order.filter(id => id !== this.leader)]) {
 			const shape = g.anchors.get(owner);
 			if (!shape) continue;
 			const {anchor, size, span} = shape,
@@ -235,7 +258,7 @@ export class Civilizations {
 					"700 " + String(fs) + (graphics.lettering ? "px Georgia,serif" : "px Barlow,sans-serif");
 				ctx.letterSpacing = graphics.lettering ? "0px" : String(Math.round(fs * 0.09)) + "px";
 				const width = Math.min(pixels * 0.93, ctx.measureText(text).width),
-					r = width / 2 + 3,
+					r = width / 2 + 3 + (owner === this.leader ? 18 : 0),
 					b = fs * 0.62;
 				if (
 					x >= r &&
@@ -247,11 +270,12 @@ export class Civilizations {
 					ctx.lineWidth = Math.max(1.4, fs * (graphics.lettering ? 0.135 : 0.078));
 					ctx.strokeText(text, x, y, width);
 					ctx.fillText(text, x, y, width);
+					if (owner === this.leader) drawCrown(ctx, x + width / 2 + 4, y - 6);
 					boxes.push([x - r, y - b, x + r, y + b]);
 					drawn = true;
 				}
 			}
-			if (!graphics.armies || (area < 950 && size * z < 27 && owner !== id)) {
+			if (!graphics.armies || (area < 950 && size * z < 27 && owner !== id && owner !== this.leader)) {
 				if (
 					!drawn &&
 					p.flag &&
@@ -270,7 +294,8 @@ export class Civilizations {
 			// digits on the small transparent overlay change with army size.
 			const prefix = g.diplomacy.traitors.has(owner) ? "İhanet · " : "";
 			const offset = drawn ? Math.ceil(fs * 0.62) + 12 : 0;
-			const digits = 53 + prefix.length * 6;
+			const crown = !drawn && owner === this.leader ? 17 : 0;
+			const digits = crown + 53 + prefix.length * 6;
 			let flagSpace = p.flag ? 21 : 0;
 			let box = armyBox(x, y, digits + flagSpace, offset, w, h, boxes, structures);
 			if (!box && flagSpace && drawn) {
@@ -295,6 +320,10 @@ export class Civilizations {
 					ctx.fillStyle = reverse ? "#fff9e9" : "#14262c";
 					ctx.fillText(p.flag.toUpperCase(), left + 13, top + 9, 18);
 				}
+			}
+			if (crown) {
+				drawCrown(ctx, left + flagSpace + 3, top + 3);
+				flagSpace += crown;
 			}
 			this.badges.push({id: owner, left, top, width, prefix, flagSpace, reverse});
 		}

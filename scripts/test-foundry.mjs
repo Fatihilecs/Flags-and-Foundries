@@ -162,6 +162,9 @@ try {
 	await tap("[data-opt=dark]");
 	await tap("#closeSetup");
 	await setup();
+	await tap("#randomCountry");
+	await until("document.getElementById('setup-nation').value!=='tr'");
+	await set("setup-nation", "tr");
 	await tap("#nextCountry");
 	await tap("#prevCountry");
 	await until("document.getElementById('setup-nation').value==='tr'");

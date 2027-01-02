@@ -450,9 +450,13 @@ test("pacts stop attacks, expire without penalty, renew by consent and punish be
 	actuallyHandleAttack(a, 1, 400);
 	equal(a.getTroops(), troops);
 	equal(d.remaining(1, 0), 6000);
-	run(5400);
+	run(5399);
+	equal(d.expiring(0, 600).length, 0);
+	run(1);
+	equal(d.expiring(0, 600)[0].id, 1);
 	ok(d.act(1, 0, "extend") && d.act(0, 1, "accept"));
 	equal(d.remaining(0, 1), 6600);
+	equal(d.expiring(0, 600).length, 0);
 	run(6600);
 	ok(!d.allied(0, 1));
 	equal(d.score(0, 1), 0);

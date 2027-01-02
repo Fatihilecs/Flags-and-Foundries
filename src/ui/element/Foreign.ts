@@ -60,6 +60,7 @@ export function initForeign() {
 	const accept = byId<HTMLButtonElement>("yes"),
 		reject = byId<HTMLButtonElement>("no"),
 		timer = byId("timer");
+	const warning = element("div", "pactWarning");
 	const unread = byId("unread");
 	type Offer = Diplomacy["offers"][number];
 	let incoming: Offer | undefined, pressed: Offer | undefined;
@@ -357,6 +358,11 @@ export function initForeign() {
 		const g = strategy,
 			d = g.diplomacy,
 			a = clientPlayer.id;
+		const expiring = d.expiring(a, 30 * rules.tps);
+		warning.hidden = !expiring.length;
+		if (expiring.length) write(warning, expiring.map(p =>
+			p.name + " · " + tr("İttifak bitiyor · {0} sn", Math.ceil(d.remaining(a, p.id) / rules.tps))
+		).join("\n"));
 		const recent = d.events.get(a)?.[0];
 		const next = d.offers.find((o) => o.to === a && o.end > g.now && g.world.players[o.from].isAlive());
 		if (incoming !== next) {
@@ -450,7 +456,7 @@ export function initForeign() {
 	gameQuitRegistry.register(() => {
 		active = false;
 		close();
-		news.hidden = offer.hidden = true;
+		warning.hidden = news.hidden = offer.hidden = true;
 		incoming = pressed = undefined;
 	});
 }

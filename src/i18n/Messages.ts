@@ -125,6 +125,8 @@ export const messages = {
 	"Geri": ["Back","Zurück","Atrás"],
 	"Hızlı maç": ["Quick match","Schnellspiel","Partida rápida"],
 	"Özel maç": ["Custom match","Eigene Partie","Personalizada"],
+	"Rastgele ülke": ["Random country","Zufälliges Land","País aleatorio"],
+	"İttifak bitiyor · {0} sn": ["Alliance expires in {0}s","Bündnis endet in {0} s","Alianza expira en {0} s"],
 	"Önceki ülke": ["Previous country","Vorheriges Land","País anterior"],
 	"Yöneteceğin ülke": ["Your country","Dein Land","Tu país"],
 	"Sonraki ülke": ["Next country","Nächstes Land","País siguiente"],

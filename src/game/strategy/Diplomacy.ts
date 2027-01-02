@@ -73,6 +73,13 @@ export class Diplomacy {
 		const n = this.game.settings.teams;
 		return n > 0 && b < this.trait.length && a % n === b % n;
 	}
+	expiring(a: number, windowTicks: number) {
+		return this.game.world.players.filter(p => {
+			if (p.id === a || !p.isAlive()) return false;
+			const left = this.remaining(a, p.id);
+			return left > 0 && left <= windowTicks;
+		});
+	}
 	remaining(a: number, b: number) {
 		return Math.max(0, (this.pacts.get(pair(a, b)) ?? 0) - this.now);
 	}

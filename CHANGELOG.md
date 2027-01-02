@@ -1,3 +1,9 @@
+# Flags & Foundries v0.1.5 · Random country, alliance alerts and the crown
+
+- Roll the die to pick a different country before a match.
+- See a countdown when an alliance has 30 seconds left.
+- Look for the gold crown on the map to spot the country with the most troops.
+
 # Flags & Foundries v0.1.4 · Save & Resume
 
 - Save a match from Settings and resume it from the folder icon in the main menu.

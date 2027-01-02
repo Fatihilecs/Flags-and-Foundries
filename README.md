@@ -6,7 +6,7 @@ Play on desktop or turn your phone sideways. No installation required. Saves sta
 
 A game by [Fatihilecs Games](https://github.com/Fatihilecs)
 
-**Community edition · 0.1.4 · Real-time strategy for the browser**
+**Community edition · 0.1.5 · Real-time strategy for the browser**
 
 [Play locally](#play-locally) · [Release notes](CHANGELOG.md) · [Developer guide](docs/DEVELOPMENT.md) · [Roadmap](ROADMAP.md) · [Contribution guide](CONTRIBUTING.md) · [License](LICENSE.md)
 
