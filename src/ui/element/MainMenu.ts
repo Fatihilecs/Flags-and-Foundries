@@ -19,6 +19,7 @@ All Rights Reserved.
 */
 import {tr, languageChanged} from "../../i18n/Locale";
 import {mixer,volumeDefaults} from "../../audio/Mixer";
+import {savedGames} from "./MatchSaves";
 import {setupMatch} from "./MatchSetup";
 import {getSetting, getSettingObject, updateSetting} from "../../util/settings/UserSettingManager";
 import {getUIElement, hideAllUIElements, loadStaticElement, showUIElement} from "../UIManager";
@@ -37,7 +38,7 @@ import {
 } from "../foundry/Interface";
 import {mountSettings} from "./SettingsPanel";
 import {createMill} from "../foundry/Mill.js";
-import {addIcons} from "../foundry/Icons";
+import {addIcons, icon} from "../foundry/Icons";
 
 //@module ui
 
@@ -49,6 +50,13 @@ applyAppearance(false);
 const start = byId<HTMLFormElement>("start"),
 	input = byId<HTMLInputElement>("playerNameInput");
 const play = byId<HTMLButtonElement>("btnStartSingleplayer");
+const load = button("", () => void savedGames(), "");
+load.id = "loadGame";
+load.title = tr("Kayıtlı oyunlar");
+load.setAttribute("aria-label", tr("Yükle"));
+load.setAttribute("aria-haspopup", "dialog");
+load.innerHTML = icon("folder");
+byId("prefs").before(load);
 const sheet = byId("sheet"),
 	heading = byId("sheetTitle");
 const setup = byId<HTMLFormElement>("setup"),

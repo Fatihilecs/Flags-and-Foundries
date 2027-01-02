@@ -24,6 +24,20 @@ class BorderManager {
 	private tileGrades: Uint8Array;
 	private borderTiles: Set<number>[];
 
+	snapshot() {
+		return {grades:this.tileGrades, borders:this.borderTiles};
+	}
+
+	restore(data: ReturnType<BorderManager["snapshot"]>) {
+		this.tileGrades.set(data.grades);
+		// Name anchors hold references to these sets.
+		data.borders.forEach((tiles,id) => {
+			const border = this.borderTiles[id];
+			border.clear();
+			for (const tile of tiles) border.add(tile);
+		});
+	}
+
 	clear() {
 		this.tileGrades = new Uint8Array(0);
 		this.borderTiles = [];

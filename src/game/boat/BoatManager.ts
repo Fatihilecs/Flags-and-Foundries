@@ -33,6 +33,13 @@ import {territoryManager} from "../TerritoryManager";
 
 class BoatManager {
 	private serial=0;
+	snapshot() {
+		return {serial:this.serial, boats:this.boats.map(b => b.snapshot())};
+	}
+	restore(data: ReturnType<BoatManager["snapshot"]>) {
+		this.serial = data.serial;
+		for (const {owner,state} of data.boats) this.boats.push(Boat.recover(playerManager.getPlayer(owner),state));
+	}
 	count(id:number){return this.boats.filter(b=>b.getPlayer().id===id).length;}
 	private readonly boats: Boat[] = [];
 

@@ -284,3 +284,7 @@ This historical inventory predates CPAL headers (base revision 5fd5a8c). This co
 - `test/ProjectedTerrain.test.ts`
 - `test/Strategy.test.ts`
 - `test/TerrainGrid.test.ts`
+
+## Changes since the inventory · 0.1.4
+
+The snapshot and restore methods in `src/game/BorderManager.ts` and `src/util/PriorityQueue.ts` are Fatihilecs additions to upstream MIT files. The existing MIT terms continue to apply to the upstream portions. See the [0.1.4 comparison](https://github.com/Fatihilecs/Flags-and-Foundries/compare/v0.1.3...v0.1.4) for all source changes, including the save and load modules and tests.

@@ -146,6 +146,11 @@ export class AttackExecutor {
 		gameMap.onNeighbors(tile, this.scheduleNeighbor);
 	}
 
+	snapshot() {
+		const {troops, tileQueue, queueSlot, scheduledTiles, speedFactor, expansionTime} = this;
+		return {player:this.player.id, target:this.target?.id, state:{troops, tileQueue, queueSlot, scheduledTiles, speedFactor, expansionTime}};
+	}
+
 	private expansionTime = 0;
 	private readonly scheduleNeighbor = (neighbor: number) => {
 		if (territoryManager.isOwner(neighbor, this.target ? this.target.id : territoryManager.OWNER_NONE)) {

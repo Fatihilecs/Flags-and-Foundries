@@ -18,6 +18,7 @@ Portions created by Fatihilecs are Copyright (c) 2027 Fatihilecs.
 All Rights Reserved.
 */
 import {tr, languages, automatic, savedLanguage, setLanguage, languageChanged} from "../../i18n/Locale";
+import {automatic as autoEnabled, setAutomatic, save, canSave} from "./MatchSaves";
 import {showBenchmark} from "./PerformanceTest";
 import {soundSettings} from "../foundry/SoundSettings";
 import {choices, defaults, graphics, changeGraphic, type OptionKey} from "../../renderer/Graphics";
@@ -145,7 +146,16 @@ function createSettings() {
 	);
 	const benchmark = button(tr("Performans testi · 60 sn"), showBenchmark);
 	benchmark.id = "benchmark";
-	group.prepend(benchmark);
+	const manual = button(tr("Oyunu kaydet"),()=>void save("manual"));
+	manual.id="saveGame";
+	const auto=toggle(group,tr("Otomatik kayıt · 2 dk"),autoEnabled,setAutomatic);
+	auto.id="autoSave";
+	const stats=toggle(group,tr("Ülke istatistikleri"),!byId("countryStats").hidden,enabled=>{
+		byId("countryStats").hidden=!enabled;
+		try {localStorage.setItem("faf.stats",enabled?"on":"off");} catch { /* session only */ }
+	});
+	stats.id="showStats";
+	group.prepend(benchmark,manual,auto.parentElement!,stats.parentElement!);
 	const sound = section(tr("Ses ve müzik"));
 	soundSettings(sound);
 	inputs[1].parentElement?.after(sound);
@@ -231,6 +241,7 @@ export function mountSettings(parent: HTMLElement) {
 	if (!group.hasChildNodes()) createSettings();
 	parent.append(group);
 	byId("benchmark").hidden = parent.id !== "preferences";
+	byId("saveGame").hidden = parent.id === "preferences" || !canSave();
 }
 
 export function initSettings() {

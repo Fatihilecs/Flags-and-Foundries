@@ -168,6 +168,33 @@ export class Strategy {
 		this.diplomacy=new Diplomacy(this,seed);
 		this.byOwner = world.players.map(() => new Set());
 	}
+	// Persist one structured graph so routes, sites and missiles keep shared identity.
+	// Recreate callbacks, spatial indexes and caches from the new match instead.
+	snapshot() {
+		const {world, land, feedback, onSiteReady, settings, patrols, convoys, cargo, targets, routeCache, docks,
+			diplomacy, supply, contacts, attempted, ...state} = this;
+		const {game, ...relations} = diplomacy;
+		const {g, ...supplyState} = supply;
+		const defenses = new Map<Site, Set<number>>();
+		for (const site of this.batteries) {
+			const ids = attempted.get(site);
+			if (ids) defenses.set(site,ids);
+		}
+		return {state, relations, supplyState, defenses, contacts:Array.from(contacts, ([b,hit]) => ({id:b.id,hit}))};
+	}
+
+	restore(data: ReturnType<Strategy["snapshot"]>) {
+		Object.assign(this,data.state);
+		this.attempted = new WeakMap(data.defenses);
+		Object.assign(this.diplomacy,data.relations);
+		Object.assign(this.supply,data.supplyState);
+		const boats = new Map(this.world.boats().map(b => [b.id,b]));
+		for (const {id,hit} of data.contacts) {
+			const boat = boats.get(id);
+			if (boat) this.contacts.set(boat,hit);
+		}
+	}
+
 	private roll() {
 		this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0;
 		return this.seed / 4294967296;

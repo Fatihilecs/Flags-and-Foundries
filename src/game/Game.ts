@@ -53,7 +53,7 @@ import {gameTicker} from "./GameTicker";
  * @param clientId The id of the local player
  * @param isLocal Whether the game is a local game
  */
-export function startGame(map: GameMap, mode: GameMode, seed: number, players: { name: string }[], clientId: number, isLocal: boolean, settings:Match=defaults) {
+export function startGame(map: GameMap, mode: GameMode, seed: number, players: { name: string }[], clientId: number, isLocal: boolean, settings:Match=defaults, restore?: () => number) {
 	if(!isLocal)settings=defaults;
 	const error=validateMatch(settings,players.length);
 	if(error)throw new Error(error);
@@ -62,6 +62,7 @@ export function startGame(map: GameMap, mode: GameMode, seed: number, players: {
 	boatManager.reset();
 	setStrategy();
 	random.reset(seed);
+	matchSeed = seed;
 	initGameData(map, mode, isLocal);
 	gameLoadRegistry.broadcast();
 	territoryManager.reset();
@@ -111,7 +112,11 @@ export function startGame(map: GameMap, mode: GameMode, seed: number, players: {
 		strategy?.tick();
 	};
 	gameInitRegistry.broadcast();
-	if(!nations.length)playerManager.randomizeSpawnPoints();
+	if (restore) {
+		const tick = restore();
+		spawnManager.isSelecting = false;
+		actuallyStartGame(tick);
+	} else if(!nations.length)playerManager.randomizeSpawnPoints();
 	else {
 		for(const [id,nation] of nations.entries()){
 			const tx=new TerritoryTransaction(playerManager.getPlayer(id),null);
@@ -128,8 +133,10 @@ export function startGame(map: GameMap, mode: GameMode, seed: number, players: {
 /**
  * Starts the playable part of the game, normally called by spawn selector.
  */
-export function actuallyStartGame() {
-	gameTicker.start();
+export let matchSeed = 0;
+
+export function actuallyStartGame(tick = 0) {
+	gameTicker.start(tick);
 	gameStartRegistry.broadcast();
 	gameResumeRegistry.broadcast();
 }

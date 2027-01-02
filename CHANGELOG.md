@@ -1,3 +1,11 @@
+# Flags & Foundries v0.1.4 · Save & Resume
+
+- Save a match from Settings and resume it from the folder icon in the main menu.
+- Autosave runs every two minutes in a separate slot. You can turn it off in Settings.
+- See your territory, share of land, gold and troops in a compact panel on the left.
+
+Saves stay in the current browser on this device.
+
 # Flags & Foundries v0.1.3 · Performance Update
 
 - Large battles run faster. In our 500-country test, the simulation took 43% less time.

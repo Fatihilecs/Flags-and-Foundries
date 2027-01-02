@@ -58,6 +58,8 @@ export class GlobeProjection {
 		this.radius = Math.min(this.baseRadius * magnification, 150 * this.width / this.spanX);
 	}
 
+	get magnification() { return this.radius / this.baseRadius; }
+
 	get zoom() {
 		return this.radius * Math.min(this.spanX / this.width, this.spanY / this.height);
 	}

@@ -63,6 +63,16 @@ export class BotPlayer extends Player {
 		if (territoryManager.isWater(neighbor)) this.waterTiles--;
 	};
 
+	botSnapshot() {
+		return {waterTiles:this.waterTiles, triggers:this.triggers, constraints:this.constraints};
+	}
+
+	restoreBot(state: ReturnType<BotPlayer["botSnapshot"]>) {
+		this.waterTiles = state.waterTiles;
+		state.triggers.forEach((v,i) => Object.assign(this.triggers[i],v));
+		state.constraints.forEach((v,i) => Object.assign(this.constraints[i],v));
+	}
+
 	override addTile(tile: number) {
 		super.addTile(tile);
 		gameMap.onNeighbors(tile, this.countWater);

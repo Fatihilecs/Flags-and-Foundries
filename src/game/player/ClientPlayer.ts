@@ -23,7 +23,7 @@ import {areaCalculator} from "../../map/area/AreaCalculator";
 import {territoryManager} from "../TerritoryManager";
 import {gameMap} from "../GameData";
 
-let areaIndex: Uint16Array;
+export let areaIndex: Uint16Array;
 
 export class ClientPlayer extends Player {
 	constructor(id: number, name: string, baseColor: HSLColor) {

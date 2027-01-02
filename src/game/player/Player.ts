@@ -30,6 +30,11 @@ export class Player {
 	readonly baseColor: HSLColor;
 	gold=0;
 	cityLevels=0;
+	snapshot() {
+		const {name,leader,flag,gold,cityLevels,troops,territorySize,alive} = this;
+		return {name,leader,flag,gold,cityLevels,troops,territorySize,alive};
+	}
+
 	getCapacity(){return this.territorySize*rules.landCapacity+this.cityLevels*rules.cityCapacity;}
 	private troops: number = 1000;
 	private territorySize: number = 0;

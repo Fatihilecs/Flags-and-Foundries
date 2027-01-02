@@ -18,6 +18,7 @@ Portions created by Fatihilecs are Copyright (c) 2027 Fatihilecs.
 All Rights Reserved.
 */
 const paths: Record<string, string> = {
+	folder: "M2 19V5h7l2 2h9v4M2 19l3-8h17l-3 8H2Z",
 	ship: "M2 13l10-4 10 4-4 7H6zM6 11V6h12v5M12 6V2M2 22h20",
 	user: "M7 9V6l2-3h6l2 3v3l-3 4h-4zM3 21v-4l6-3 3 4 3-4 6 3v4z",
 	pencil: "M4 15 16 3l5 5L9 20l-6 1zM14 5l5 5",
@@ -37,6 +38,7 @@ const paths: Record<string, string> = {
 	clock: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2",
 	gear: "M10 2h4l.6 2.6 2.7 1.6 2.6-.7 2 3.5-2 2v2l2 2-2 3.5-2.6-.7-2.7 1.6L14 22h-4l-.6-2.6-2.7-1.6-2.6.7-2-3.5 2-2v-2l-2-2 2-3.5 2.6.7 2.7-1.6zM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0",
 	leave: "M10 3H4v18h6M9 12h13l-5-5m5 5-5 5",
+	area: "M3 4h18v16H3zM9 4v16m6-16v16M3 12h18",
 	globe: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20",
 	focus: "M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0M12 1v7m0 8v7M1 12h7m8 0h7",
 	layers: "M1 7l11-5 11 5-11 5zM2 12l10 5 10-5M2 17l10 5 10-5",

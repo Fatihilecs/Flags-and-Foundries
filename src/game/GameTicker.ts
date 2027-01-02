@@ -50,12 +50,12 @@ class GameTicker {
 	 * Do not call this to implement a pause behavior.
 	 * @internal Use {@link actuallyStartGame} instead
 	 */
-	start() {
+	start(tick = 0) {
 		if (this.isRunning) {
 			throw new Error("Game ticker is already running");
 		}
 		this.isRunning = true;
-		this.tickCount = 0;
+		this.tickCount = tick;
 		this.tickStart = Date.now();
 		this.ticker = setInterval(() => this.tick(), this.TICK_INTERVAL/this.speed);
 	}

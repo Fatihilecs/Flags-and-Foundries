@@ -25,6 +25,7 @@ import {attackActionHandler} from "./attack/AttackActionHandler";
 
 class TerritoryManager {
 	tileOwners: Uint16Array;
+	landTiles = 0;
 	readonly OWNER_NONE = 65535;
 
 	/**
@@ -33,9 +34,12 @@ class TerritoryManager {
 	 * @internal
 	 */
 	reset(): void {
+		this.landTiles = 0;
 		this.tileOwners = new Uint16Array(gameMap.width * gameMap.height);
 		for (let i = 0; i < this.tileOwners.length; i++) {
-			this.tileOwners[i] = gameMap.getTile(i).conquerable ? this.OWNER_NONE : this.OWNER_NONE - 1;
+			const land = gameMap.getTile(i).conquerable;
+			if (land) this.landTiles++;
+			this.tileOwners[i] = land ? this.OWNER_NONE : this.OWNER_NONE - 1;
 		}
 	}
 

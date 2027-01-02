@@ -2,7 +2,7 @@
 
 A game by [Fatihilecs Games](https://github.com/Fatihilecs)
 
-**Community edition · 0.1.3 · Real-time strategy for the browser**
+**Community edition · 0.1.4 · Real-time strategy for the browser**
 
 [Play locally](#play-locally) · [Release notes](CHANGELOG.md) · [Developer guide](docs/DEVELOPMENT.md) · [Roadmap](ROADMAP.md) · [Contribution guide](CONTRIBUTING.md) · [License](LICENSE.md)
 
@@ -28,6 +28,10 @@ npm run preview
 Open [the local client](http://127.0.0.1:8080/). The server listens on loopback. For live development run `npm run dev` instead of the last two commands. The map codec and protocol are included in this tree. No submodule setup, release credentials or external map server is required.
 
 For a first match, enter a name, choose **Play**, select Europe or World, choose a country and start. Open settings to change the interface language. English, Turkish, German and Spanish are included.
+
+## Save and resume
+
+During a match, choose **Settings → Save game**. The folder beside Settings on the main menu opens your manual save and the separate two-minute autosave. Settings lets you disable autosave or hide the country stats panel. Use the same browser profile and local address to resume. Clearing site data removes both saves.
 
 ## Measure performance
 

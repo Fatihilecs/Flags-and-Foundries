@@ -18,6 +18,8 @@ Portions created by Fatihilecs are Copyright (c) 2027 Fatihilecs.
 All Rights Reserved.
 */
 import {tr} from "../../i18n/Locale";
+import {territoryManager} from "../../game/TerritoryManager";
+import {save,canSave} from "./MatchSaves";
 import {mapDetails} from "../../renderer/MapDetails";
 import {initForeign} from "./Foreign";
 import {initOrders} from "./Orders";
@@ -53,6 +55,26 @@ import {attackPower, count, elapsedTime, percent, shortCount} from "../foundry/R
 
 loadStaticElement("GameHud");
 const hud = byId("GameHudContainer");
+const stats=document.createElement("div");
+stats.id="countryStats";
+stats.setAttribute("aria-label",tr("Ülke istatistikleri"));
+try {stats.hidden=localStorage.getItem("faf.stats")==="off";} catch { /* use default */ }
+const values=["area","globe","coins","army"].map((icon,i)=>{
+	const row=document.createElement("span");
+	row.title=[tr("Yüzölçümü · kare"),tr("Kara payı"),tr("Altın"),tr("Asker")][i];
+	row.setAttribute("aria-label",row.title);
+	const mark=document.createElement("i");
+	mark.dataset["ico"]=icon;
+	const value=document.createElement("b");
+	row.append(mark,value);
+	stats.append(row);
+	return value;
+});
+const notice=document.createElement("div");
+notice.id="saveNotice";
+notice.hidden=true;
+notice.setAttribute("role","status");
+hud.append(stats,notice);
 addIcons(hud);
 interactionManager.draggable.add(hud);
 for (const id of ["statusBar", "mapTools", "zoomTools", "offer", "command", "dispatch", "worldNews"])
@@ -65,7 +87,7 @@ initSettings();
 // Read the live safe-area offsets and flexible resource strip after layout,
 // never from a render loop. Floating sheets need not reflow the whole map.
 const fixed = Array.from(
-	hud.querySelectorAll<HTMLElement>("#statusBar > *,#mapTools,#zoomTools,#worldNews,#offer,#command"),
+	hud.querySelectorAll<HTMLElement>("#statusBar > *,#countryStats,#mapTools,#zoomTools,#worldNews,#offer,#command"),
 );
 function reserveControls() {
 	const boxes: typeof mapDetails.hudBoxes = [];
@@ -105,7 +127,8 @@ hud.addEventListener("click", (event) => {
 	switch (action) {
 		case "quit":
 			showDialog(tr("Maçtan ayrıl"), [
-				paragraph(tr("Bu maçtaki ilerlemen silinecek. Ana menüye dönmek istiyor musun?")),
+				paragraph(tr("Kaydedilmemiş ilerleme kaybolacak.")),
+				...(canSave() ? [button(tr("Kaydet ve çık"),()=>void save("manual",leave),"row hot")] : []),
 				button(tr("Maçtan ayrıl"), leave, "row danger"),
 				button(tr("Vazgeç"), dismissDialog),
 			]);
@@ -161,6 +184,13 @@ function updateTroops() {
 		capacity = clientPlayer.getCapacity();
 	const small = innerWidth <= 640;
 	home.hidden = !clientPlayer.getTerritorySize();
+	if(!stats.hidden) {
+		const land=clientPlayer.getTerritorySize();
+		write(values[0],shortCount(land));
+		write(values[1],percent(land/Math.max(1,territoryManager.landTiles)));
+		write(values[2],shortCount(gold));
+		write(values[3],shortCount(troops));
+	}
 	const goldText = count(gold);
 	const troopsText = count(troops);
 	const total = count(capacity);
@@ -199,6 +229,7 @@ gameInitRegistry.register(() => {
 });
 gameStartRegistry.register(() => {
 	bar.disabled = false;
+	write(clock,elapsedTime(gameTicker.getElapsedTime()));
 	byId("spawnHint").hidden = true;
 	updateTroops();
 });

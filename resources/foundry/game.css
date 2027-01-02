@@ -1045,3 +1045,23 @@ body:has(.side-panel:not([hidden])) #frameMeter {
 	.benchDetails { grid-template-columns: 1fr; }
 	#benchmarkRun > div { width: 90vw; font-size: 12px; }
 }
+
+/* Local matches */
+#modal .saveSlot {display:flex;flex-direction:column;align-items:flex-start;gap:4px;overflow-wrap:anywhere}
+.saveSlot small {font-weight:500;color:var(--muted)}
+#countryStats, #saveNotice {
+	position:absolute; pointer-events:none; background:var(--ink);color:var(--paper);
+	font:600 13px/1.25 Barlow,sans-serif;font-variant-numeric:tabular-nums;
+}
+#countryStats {
+	left:var(--x);top:calc(var(--pin) + var(--head) + 3 * var(--tool) + 16px);
+	display:grid;gap:4px;padding:7px 8px; min-width:78px;
+}
+#countryStats span {display:flex;align-items:center;gap:6px;justify-content:space-between}
+#countryStats i, #countryStats svg {width:14px;height:14px}
+#countryStats i {color:var(--sun)}
+#saveNotice {left:50%;translate:-50% 0;top:calc(var(--pin) + var(--head) + 10px);padding:8px 12px;z-index:50}
+#GameHudContainer:has(.side-panel:not([hidden])) #countryStats, #countryStats[hidden], #saveNotice[hidden] {display:none}
+@media (max-height: 450px), (orientation: portrait) {
+	#countryStats {left:calc(var(--x) + var(--tool) + 6px);top:calc(var(--pin) + var(--head) + 7px);font-size:12px;gap:3px;padding:6px}
+}

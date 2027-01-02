@@ -147,6 +147,21 @@ class AttackActionHandler {
 		}
 	}
 
+	snapshot() {
+		return {cache:this.amountCache, attacks:this.attacks.map(a => a.snapshot())};
+	}
+
+	restore(data: ReturnType<AttackActionHandler["snapshot"]>) {
+		const empty = new Set<number>();
+		for (const {player, target, state} of data.attacks) {
+			const owner = playerManager.getPlayer(player);
+			if (target === undefined) this.addUnclaimed(owner,state.troops,empty);
+			else this.addAttack(owner,playerManager.getPlayer(target),state.troops,empty);
+			Object.assign(this.attacks[this.attacks.length-1],state);
+		}
+		this.amountCache.set(data.cache);
+	}
+
 	damage(id:number,ratio:number) {
 		for(const a of this.playerAttackList[id])a.modifyTroops(-Math.ceil(a.getTroops()*ratio));
 	}

@@ -29,6 +29,15 @@ import {wrapsSea,seaDelta,seaX} from "../../map/SeaGeometry";
 import {rules} from "../strategy/Balance";
 
 export class Boat {
+	snapshot() {
+		const {owner, ...state} = this;
+		return {owner:owner.id, state};
+	}
+
+	static recover(owner: Player, state: ReturnType<Boat["snapshot"]>["state"]): Boat {
+		return Object.assign(Object.create(Boat.prototype),state,{owner});
+	}
+
 	hp: number = rules.transportHealth;
 	private readonly wrap = wrapsSea(gameMap);
 	private dx(d:number) {return this.wrap ? seaDelta(d,gameMap.width) : d;}
