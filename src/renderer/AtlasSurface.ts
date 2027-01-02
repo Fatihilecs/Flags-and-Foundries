@@ -154,7 +154,7 @@ export class AtlasSurface {
 		if (!this.detailStarted && this.map.zoom > 6) {
 			this.detailStarted = true;
 			const signal = this.controller.signal;
-			void this.loadDetail("material","/atlas/materials.png",signal);
+			void this.loadDetail("material","./atlas/materials.png",signal);
 			void this.loadDetail("urban",this.root+"/urban.png",signal);
 		}
 		if (this.regional || this.regionFailed || this.map.width !== 2560) return;
@@ -174,7 +174,7 @@ export class AtlasSurface {
 
 	private async loadRegion(grid:TerrainGrid,signal:AbortSignal) {
 		const gl = this.ctx.raw;
-		const response2 = await fetch("/atlas/regional/heights.bin",{signal});
+		const response2 = await fetch("./atlas/regional/heights.bin",{signal});
 		if (!response2.ok) return;
 		const details = new Uint8Array(await response2.arrayBuffer());
 		if (details.length !== region.width*region.height*region.scale**2 || signal.aborted) return;

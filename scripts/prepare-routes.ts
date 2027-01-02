@@ -42,7 +42,7 @@ for (const [id,name,width] of [["N858Os","Europe",1280],["zBgFOr","World",2560]]
 	map.calculateAreaMap();
 	map.calculateDistanceMap();
 	console.timeEnd(id);
-	const file = "resources"+preparedPath(id);
+	const file = "resources/"+preparedPath(id);
 	const output = gzipSync(Buffer.concat([
 		Buffer.from(map.areaMap.buffer), Buffer.from(map.distanceMap.buffer), Buffer.from(map.tileInfluence.buffer),
 		Buffer.from(JSON.stringify({sizes:map.areaSizes,targets:[...map.boatTargets]}))

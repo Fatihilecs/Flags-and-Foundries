@@ -30,6 +30,11 @@ const paths: Record<string, (params: URLSearchParams, path: string[]) => void> =
  * Handle the current path.
  */
 export function handlePath(): void {
+	// Keep the project directory on reload, including when switching languages.
+	if (location.pathname.endsWith("/") || location.pathname.endsWith("/index.html")) {
+		showUIElement("MainMenu");
+		return;
+	}
 	const path = window.location.pathname.match(/\/([^/]+)/);
 	if (path === null || path[1] === undefined || !(path[1] in paths)) {
 		// The offline WebView reloads this exact asset when the language changes.

@@ -33,11 +33,11 @@ import {encodeSea, installSea, readySea, seaPath} from "../src/map/PreparedSea";
 
 for (const id of ["N858Os", "zBgFOr"]) {
 	const encoded = mapBytes(id);
-	const file = "resources" + seaPath(id);
+	const file = "resources/" + seaPath(id);
 	const {width, height, tiles, types} = decodeMap(encoded);
 	const map = new GameMap(id, width, height, types);
 	map.tiles.set(tiles);
-	applyPreparedMap(map, gunzipSync(readFileSync("resources" + preparedPath(id))));
+	applyPreparedMap(map, gunzipSync(readFileSync("resources/" + preparedPath(id))));
 	initGameData(
 		map,
 		new (class extends GameMode {

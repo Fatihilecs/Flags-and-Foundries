@@ -26,7 +26,7 @@ import {applyPreparedMap,preparedPath} from "../src/map/PreparedMap";
 
 test("bundled routing tables match their dimensions, coasts and landing points", () => {
 	for(const [id,width] of [["N858Os",1280],["zBgFOr",2560]] as const) {
-		const bytes=gunzipSync(readFileSync("resources"+preparedPath(id)));
+		const bytes=gunzipSync(readFileSync("resources/"+preparedPath(id)));
 		const map=new GameMap(id,width,1280,[]);
 		applyPreparedMap(map,bytes);
 		ok(map.boatTargets.size>0);

@@ -178,7 +178,7 @@ export class Civilizations {
 			flag.onload = () => {
 				this.last = "";
 			};
-			flag.src = "/atlas/flags/" + code + ".svg";
+			flag.src = "./atlas/flags/" + code + ".svg";
 			this.flags.set(code, flag);
 		}
 		return flag;

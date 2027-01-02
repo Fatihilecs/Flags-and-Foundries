@@ -237,7 +237,7 @@ export class Mixer {
 		if (existing) return existing;
 		const ctx = this.graph?.ctx;
 		if (!ctx || performance.now() < (this.failures.get(pack) ?? 0)) return Promise.resolve(undefined);
-		const request = fetch("/audio/" + pack + ".mp3")
+		const request = fetch("./audio/" + pack + ".mp3")
 			.then((response) => {
 				if (!response.ok) throw Error("Unavailable effect bank");
 				return response.arrayBuffer();

@@ -1,5 +1,9 @@
 # Flags & Foundries
 
+[![Play now in your browser](https://img.shields.io/badge/%E2%96%B6_PLAY_NOW-15282D?style=for-the-badge&labelColor=F54B25)](https://fatihilecs.github.io/Flags-and-Foundries/)
+
+Play on desktop or turn your phone sideways. No installation required. Saves stay in this browser.
+
 A game by [Fatihilecs Games](https://github.com/Fatihilecs)
 
 **Community edition · 0.1.4 · Real-time strategy for the browser**

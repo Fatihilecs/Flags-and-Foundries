@@ -70,7 +70,7 @@ module.exports = {
 	},
 	devtool: "source-map",
 	output: {
-		publicPath: "/",
+		publicPath: "./",
 		path: path.resolve(__dirname, './out'),
 		filename: "[name]-bundle.js",
 		sourceMapFilename: "[name].js.map"

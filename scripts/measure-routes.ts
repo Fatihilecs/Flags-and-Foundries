@@ -38,7 +38,7 @@ for (const id of ["zBgFOr", "N858Os"]) {
 	const {width, height, types, tiles} = decodeMap(mapBytes(id));
 	const map = new GameMap(id, width, height, types);
 	map.tiles.set(tiles);
-	applyPreparedMap(map, gunzipSync(readFileSync("resources" + preparedPath(id))));
+	applyPreparedMap(map, gunzipSync(readFileSync("resources/" + preparedPath(id))));
 	initGameData(
 		map,
 		new (class extends GameMode {

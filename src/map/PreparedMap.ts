@@ -21,7 +21,7 @@ import type {GameMap} from "./GameMap";
 
 // Versioned immutable map IDs. Bump the file version when coastline rules change.
 export function preparedPath(id: string) {
-	return "/atlas/" + id + ".routes-v1.bin";
+	return "./atlas/" + id + ".routes-v1.bin";
 }
 
 /** The decompressor gives each game its own buffer. Use aligned views

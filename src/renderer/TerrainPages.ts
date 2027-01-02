@@ -71,7 +71,7 @@ export class TerrainPages {
 		const controller = new AbortController();
 		this.pending.set(page,controller);
 		const signal = controller.signal;
-		const path = page >= region.offset ? `/atlas/regional/${regionalPage(page)}.webp` : `${this.root}/${page}.webp`;
+		const path = page >= region.offset ? `./atlas/regional/${regionalPage(page)}.webp` : `${this.root}/${page}.webp`;
 		loadBitmap(path,signal).then(bitmap => {
 			if (bitmap.width !== extent || bitmap.height !== extent) {
 				bitmap.close();

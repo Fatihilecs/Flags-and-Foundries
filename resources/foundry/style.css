@@ -17,11 +17,11 @@ The Initial Developer and Original Developer is Fatihilecs.
 Portions created by Fatihilecs are Copyright (c) 2027 Fatihilecs.
 All Rights Reserved.
 */
-@font-face{font-family:Barlow;src:url(/atlas/foundry/1.ttf);font-display:swap;font-weight:500}
-@font-face{font-family:Barlow;src:url(/atlas/foundry/2.ttf);font-display:swap;font-weight:600}
-@font-face{font-family:Barlow;src:url(/atlas/foundry/3.ttf);font-display:swap;font-weight:700}
-@font-face{font-family:Cond;src:url(/atlas/foundry/5.ttf);font-display:swap;font-weight:600}
-@font-face{font-family:Cond;src:url(/atlas/foundry/6.ttf);font-display:swap;font-weight:700}
+@font-face{font-family:Barlow;src:url(./atlas/foundry/1.ttf);font-display:swap;font-weight:500}
+@font-face{font-family:Barlow;src:url(./atlas/foundry/2.ttf);font-display:swap;font-weight:600}
+@font-face{font-family:Barlow;src:url(./atlas/foundry/3.ttf);font-display:swap;font-weight:700}
+@font-face{font-family:Cond;src:url(./atlas/foundry/5.ttf);font-display:swap;font-weight:600}
+@font-face{font-family:Cond;src:url(./atlas/foundry/6.ttf);font-display:swap;font-weight:700}
 :root{--cream:#f2e7cf;--orange:#fa602f;--gold:#ffcb79;--light:#c8c6b9;--line:#ffecc039;--dark:#11191b;--x:max(18px,env(safe-area-inset-left));--r:max(18px,env(safe-area-inset-right));--bot:max(18px,env(safe-area-inset-bottom));--top:env(safe-area-inset-top,0px);--head:64px;--pad:14px;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}

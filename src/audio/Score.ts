@@ -104,7 +104,7 @@ export class Score {
 		const {media, volume} = next;
 		volume.gain.cancelScheduledValues(0);
 		volume.gain.value = 0;
-		if (next.track !== track) media.src = "/audio/" + track + ".mp3";
+		if (next.track !== track) media.src = "./audio/" + track + ".mp3";
 		next.track = track;
 		const offset = restart ? 0 : (this.bookmarks.get(track) ?? 0);
 		media.currentTime = offset;

@@ -168,7 +168,7 @@ export function initForeign() {
 		const heading = header(p.name);
 		if (p.flag) {
 			const img = document.createElement("img");
-			img.src = "/atlas/flags/" + p.flag + ".svg";
+			img.src = "./atlas/flags/" + p.flag + ".svg";
 			img.alt = p.name;
 			heading.prepend(img);
 		}

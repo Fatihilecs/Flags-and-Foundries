@@ -121,7 +121,7 @@ export class GlobeSurface {
 			this.atlas = null;
 			if (name) {
 				try {
-					const atlas = this.atlas = new AtlasSurface(ctx,map,"/atlas/"+name);
+					const atlas = this.atlas = new AtlasSurface(ctx,map,"./atlas/"+name);
 					atlas.load().catch(error => {
 						if (this.atlas === atlas) console.warn("Using available map layers",error);
 					});

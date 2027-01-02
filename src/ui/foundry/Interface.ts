@@ -110,7 +110,7 @@ export function paragraph(text: string) {
 
 export function setFlag(img: HTMLImageElement, code?: string) {
 	img.hidden = !code;
-	if (code) img.src = "/atlas/flags/" + code + ".svg";
+	if (code) img.src = "./atlas/flags/" + code + ".svg";
 	else img.removeAttribute("src");
 }
 

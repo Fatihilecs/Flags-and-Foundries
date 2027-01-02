@@ -48,7 +48,7 @@ export class MapPreview {
 		}
 		this.ctx = canvasContext(canvas);
 		this.base.onload = () => this.draw(this.index, this.dark);
-		this.base.src = "/atlas/" + (world ? "world" : "europe") + "/base.webp";
+		this.base.src = "./atlas/" + (world ? "world" : "europe") + "/base.webp";
 	}
 	dispose() {
 		this.base.onload = null;

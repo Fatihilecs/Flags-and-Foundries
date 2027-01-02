@@ -1,0 +1,57 @@
+name: Publish browser game
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'release' && !github.event.release.prerelease && startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: node scripts/check-public.mjs
+      - run: npm ci --no-fund --no-audit
+      - run: npm test
+      - run: npm run build-prod
+      - name: Package playable files
+        run: |
+          mkdir site
+          cp -R out/index.html out/terrain-bundle.js out/atlas out/audio site/
+          cmp resources/atlas/foundry/LICENSE.txt site/atlas/foundry/LICENSE.txt
+          test -s site/atlas/N858Os.nations.json && test -s site/atlas/zBgFOr.nations.json
+          test -s site/audio/menu.mp3
+          grep -Fq './atlas/' site/index.html
+          grep -Fq './audio/' site/index.html
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

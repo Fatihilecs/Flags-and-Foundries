@@ -92,7 +92,7 @@ test("World routes cross the Bering Sea in both directions and a transport retur
 	const map=new GameMap("zBgFOr",w,1280,[false,true].map(navigable=>({
 		name:"tile",colorBase:"water",colorVariant:0,navigable,conquerable:!navigable,expansionTime:50,expansionCost:50
 	})));
-	applyPreparedMap(map,gunzipSync(readFileSync("resources"+preparedPath(map.id))));
+	applyPreparedMap(map,gunzipSync(readFileSync("resources/"+preparedPath(map.id))));
 	for(let i=0;i<map.tiles.length;i++) map.tiles[i]=Number(map.getDistance(i)<0);
 	initGameData(map,new class extends GameMode {getResult(){return null;}}(),true);
 	territoryManager.reset();

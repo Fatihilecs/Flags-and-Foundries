@@ -44,7 +44,7 @@ const id = "zBgFOr";
 const {tiles, types, width, height} = decodeMap(mapBytes(id));
 const map = new GameMap(id, width, height, types);
 for (let i = 0; i < tiles.length; i++) map.setTileId(i, tiles[i]);
-applyPreparedMap(map, gunzipSync(readFileSync("resources" + preparedPath(id))));
+applyPreparedMap(map, gunzipSync(readFileSync("resources/" + preparedPath(id))));
 class Battle extends GameMode {
 	getResult() {
 		return null;

@@ -195,7 +195,7 @@ export function setupMatch() {
 		nation.replaceChildren();
 		syncMode();
 		try {
-			const response = await fetch("/atlas/" + map.value + ".nations.json", {signal: controller.signal});
+			const response = await fetch("./atlas/" + map.value + ".nations.json", {signal: controller.signal});
 			if (!response.ok) throw new Error("Missing countries");
 			const data: unknown = await response.json();
 			if (token !== serial) return;

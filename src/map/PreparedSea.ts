@@ -23,7 +23,7 @@ import type {GameMap} from "./GameMap";
 /** Immutable per-map portal graph. Regenerate when the area size or the
  * connectivity rules change. A missing or stale asset uses the live builder. */
 export function seaPath(id: string) {
-	return "/atlas/" + id + ".sea-v1.bin";
+	return "./atlas/" + id + ".sea-v1.bin";
 }
 
 export const areaSpan = 50;

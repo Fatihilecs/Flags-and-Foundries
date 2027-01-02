@@ -46,3 +46,9 @@ The [measurement guide](PERFORMANCE.md) describes the in-game test, headless wor
 Start npm run preview. Use a disposable Chromium profile with remote debugging on loopback port 9333 and WebGL 2 enabled. Run `node scripts/smoke.mjs` from a second terminal. Set PORT or CDP_PORT to match your own local test ports. The check opens an isolated browser context and stores screenshots under build/. It checks the menu, preference persistence, audio seek, two map sizes, settings and match exit. The longer touch interaction suite is available through `npm run test:ui`.
 
 The community build supports local single-player matches. The upstream protocol definitions are included for compilation. Live matchmaking and release packaging are outside this edition.
+
+## Browser release
+
+[Play on GitHub Pages](https://fatihilecs.github.io/Flags-and-Foundries/). Publish a stable GitHub release using a version tag such as `v0.1.5`. The Pages workflow builds the tagged commit and runs the tests before deployment. Pushing a tag alone or publishing a prerelease does not update the game. To deploy the current main branch manually, run **Publish browser game** from Actions on main.
+
+Keep static URLs relative to the page directory. To test the project path locally, serve the build from a directory named Flags-and-Foundries under a local HTTP server and open the URL with its trailing slash. Check both maps, audio, a page reload and the terrain worker.
